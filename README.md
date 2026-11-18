@@ -61,7 +61,7 @@ Click any preview to open its live demo.
 <td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/sand-scatter-wordmark/demo.html"><img src="docs/previews/sand-scatter-wordmark.png" alt="sand-scatter-wordmark preview"></a><br><b><a href="components/sand-scatter-wordmark/">sand-scatter-wordmark</a></b><br><sub>Wordmark built from gold sand grains that the cursor blows into a haze and a spring pulls back, with a raked-sand intro. React + canvas.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="components/negative-mark-grain-gradient/">negative-mark-grain-gradient</a></b> · <a href="https://gitcamy.github.io/design-database/components/negative-mark-grain-gradient/demo.html">demo</a><br><sub>Grainy blurred-gradient background where anything on top, such as a logo, a word or the cursor, shows as the negative of the colours beneath it. React + canvas.</sub></td>
+<td width="50%" valign="top"><b><a href="components/negative-mark-grain-gradient/">negative-mark-grain-gradient</a></b> · <a href="https://gitcamy.github.io/design-database/components/negative-mark-grain-gradient/demo.html">demo</a><br><sub>Spray-paint pixel gradient where anything on top, such as a logo, a word or the cursor, shows as the negative of the colours beneath it. React + canvas.</sub></td>
 <td width="50%" valign="top"></td>
 </tr>
 </table>

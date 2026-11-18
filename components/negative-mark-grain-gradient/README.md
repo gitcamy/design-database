@@ -1,12 +1,14 @@
 # negative-mark-grain-gradient
 
-A blurred, grainy gradient background. Anything you put on top of it shows the
-negative of the gradient behind it: over orange it turns blue, over black it
-turns white. Put a logo, a word, a shape or a cursor-following circle inside
+A saturated gradient (navy, red, orange, cyan, indigo) whose colours scatter
+into each other pixel by pixel, like spray paint. Anything you put on top of it
+shows the negative of the gradient behind it: over cyan it turns rust, over red
+it turns cyan, over navy it turns cream. Put a logo, a word, a shape or a cursor-following circle inside
 it, drawn in white, and the blend does the rest.
 
-React and two `<canvas>` elements, no dependencies. Derived from a poster
-reference via the `visual-to-prompt` skill. The reference's monogram and its
+React and one `<canvas>`, no dependencies. Derived from two references via
+the `visual-to-prompt` skill: a poster for the inversion, and a gradient image
+for the scattered-pixel colour field. The reference's monogram and its
 small trademark badge were not carried over.
 
 ## Files
@@ -22,7 +24,7 @@ small trademark badge were not carried over.
 ```jsx
 import NegativeMarkGrainGradient from "./NegativeMarkGrainGradient";
 
-// The built-in M mark, bottom-left
+// The built-in M mark
 <NegativeMarkGrainGradient />
 
 // Anything else: position it yourself, draw it white
@@ -49,26 +51,29 @@ Then open `components/negative-mark-grain-gradient/demo.html`.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `children` | node | the M mark | What gets inverted. Draw it in white for a full negative; grays give a partial one |
-| `colors` | object | see below | Any of `base`, `light`, `hot`, `warm`, `glow`, `deep`, as 6-digit hex. Defaults `#1A1A1A`, `#ECE8E6`, `#E34818`, `#F08F2A`, `#F2B27A`, `#973F35` |
-| `grain` | number | `0.45` | Grain strength, 0 to 1 |
-| `className`, `style` | | | Passed to the card. It is `17 / 20` by default; override `aspectRatio`, add a `borderRadius`, and so on |
+| `colors` | object | see below | Any of `base`, `red`, `warm`, `light`, `mist`, `cyan`, `blue`, `deep`, as 6-digit hex. Defaults `#00032B`, `#E21C0C`, `#F0922E`, `#FFFFFF`, `#C9BBBF`, `#52C4EA`, `#3462B3`, `#14078A` |
+| `scatter` | number | `0.07` | How far pixels scatter, as a fraction of card width. `0` is a smooth gradient; `0.15` is very sprayed |
+| `pixel` | number | `2` | CSS px per pixel. Raise it for a chunkier, more visible grain |
+| `className`, `style` | | | Passed to the card. It is square by default; override `aspectRatio`, add a `borderRadius`, and so on |
 
 ## How it works
 
-1. **Gradient.** Eight soft rotated ellipses, each a radial gradient, are drawn
-   on a canvas only 160px wide. The browser upscales it to the card, and a CSS
-   blur of about 1.2% of the card width smooths it. The canvas is 12% larger
-   than the card so the blur's soft edge is never visible.
-2. **Negative.** The children's layer has `mix-blend-mode: difference`.
+1. **Smooth field.** Nine soft rotated ellipses, each a radial gradient, are
+   drawn on a 96px canvas over the navy base, then upscaled with smoothing to
+   the output grid (card size divided by `pixel`).
+2. **Scatter.** Each output pixel copies the colour of a random nearby pixel
+   in that field, at a random angle and a distance from a triangular
+   distribution up to `scatter` × width. Flat areas copy their own colour and
+   stay clean. Where two colours meet, pixels of each land in the other, so the
+   edge sprays apart instead of blending, and stray pixels fly furthest at the
+   dark edge. The canvas is shown with `image-rendering: pixelated`.
+3. **Negative.** The children's layer has `mix-blend-mode: difference`.
    Difference with white is `1 - colour`, an exact inversion of what is
-   underneath. The card has `isolation: isolate`, so only the gradient is
-   inverted, never the page behind the card.
-3. **Grain, last.** A canvas of random grays sits on top of everything with
-   `mix-blend-mode: hard-light`. That darkens light areas and lightens dark
-   ones while keeping colours rich. Because it is on top, the inverted shape
-   is grainy too, so it looks printed in rather than stuck on.
+   underneath, scattered pixels included. The card has `isolation: isolate`, so
+   only the gradient is inverted, never the page behind the card.
 
-The canvases redraw only when the card is resized.
+The canvas is redrawn only when the card is resized, so the scatter pattern is
+random per mount and per resize.
 
 ## Reusable prompt template
 
@@ -76,17 +81,17 @@ The canvases redraw only when the card is resized.
 Create a [WHAT, default: brand card / hero panel / poster] with a negative-overlay grain gradient treatment.
 
 SUBJECT
-A card on a flat page. The card holds a blurred abstract gradient field. On top of it sits [OVERLAY, default: the wordmark or monogram for "[BRAND, default: Megamind Labs]"; alternatives: an uploaded image used as a silhouette, a described object such as "[OBJECT, default: a smooth pebble]", or the user's cursor].
+A card on a flat page. The card holds a vivid abstract gradient field. On top of it sits [OVERLAY, default: the wordmark or monogram for "[BRAND, default: Megamind Labs]"; alternatives: an uploaded image used as a silhouette, a described object such as "[OBJECT, default: a smooth pebble]", or the user's cursor].
 The overlay has no colour of its own. It is only a shape.
 
 TECHNIQUE
-Gradient: 4 to 6 large bands or blobs, blurred so far that no edge stays sharp (blur radius about 15% of card width). Bands sweep diagonally, upper left to lower right, and are big enough to cross the overlay so it passes over several colours.
+Gradient: 6 to 9 soft colour blobs over a dark base, sweeping diagonally, big enough to cross the overlay so it passes over several colours. The left third stays dark.
+Scatter: no blur and no gray noise. Each pixel (about [PIXEL, default 2px]) takes the colour of a random nearby point up to [SCATTER, default 7% of width] away. Flat areas stay clean and saturated; where colours meet they spray into each other as single hard pixels, like airbrush overspray.
 Negative: the overlay shows the exact inverse of the pixels beneath it (in code, a white fill with mix-blend-mode: difference, or 1 - rgb in a shader). Dark under it turns light, orange turns blue, red turns cyan. Counters and holes in the shape show the original gradient.
-Grain: monochrome noise, about 1px, about 30% intensity, applied LAST over the entire card, overlay included. The overlay must be grainy too, or it reads as a sticker.
 
 PALETTE
-Page: [BG HEX, default #F0F0F0], no grain.
-Gradient stops: [GRADIENT, default #1A1A1A black, #E34818 red-orange, #F08F2A amber, #E9E5E4 off-white, #973F35 rust].
+Page: [BG HEX, default #F0F0F0].
+Gradient: [GRADIENT, default #00032B navy base, #E21C0C red, #F0922E orange, #FFFFFF white corner, #52C4EA cyan, #3462B3 blue, #14078A indigo].
 The overlay colour is never chosen. It is always derived by inversion. No glow, no shadow, no stroke, no vignette, no colour tint on the overlay.
 
 INTERACTION
@@ -94,18 +99,18 @@ Trigger: [MODE, default static; options: static | cursor | drift].
 static: overlay fixed at [POSITION, default bottom-left, 3% inset], size [SIZE, default 45% of card width].
 cursor: the overlay (or a [CURSOR SIZE, default 120px] circle) follows the pointer 1:1 with no easing and inverts whatever it passes over. Hide the system cursor over the card.
 drift: gradient bands translate and rotate slowly ([DRIFT, default one cycle per 20s]) under a fixed overlay, so its inverted colours shift.
-FIXED: grain size and intensity, the inversion rule, card shape.
+FIXED: the scatter, the inversion rule, card shape.
 
 FRAMING
-Card with one rounded corner [CORNER, default bottom-left, radius 10% of card width], other corners square and bleeding off the frame. Aspect [RATIO, default 4:5 page]. No UI chrome, no sound. Analog, warm, editorial.
+Card with one rounded corner [CORNER, default bottom-left, radius 10% of card width], other corners square and bleeding off the frame. Aspect [RATIO, default 1:1]. No UI chrome, no sound. Vivid, analog, airbrushed.
 
 OUTPUT
 [Pick one and delete the other:]
-A) Video: [DURATION, default 6s] loop, gradient drifting slowly, overlay fixed, grain flickering per frame.
-B) Code: a React component. Stack, from bottom to top: a <canvas> or CSS layer of blurred radial blobs; the overlay as an SVG, an image mask, or a pointer-tracked div filled white with mix-blend-mode: difference; then a full-card noise layer (SVG feTurbulence or a canvas of random pixels) with mix-blend-mode: hard-light. Clip the card with its corner radius. Props: overlay (svg | imageUrl | "cursor"), stops, cornerRadius, cornerPosition, grainAmount, grainSize, mode, overlaySize, overlayPosition.
+A) Video: [DURATION, default 6s] loop, gradient drifting slowly, overlay fixed, scatter re-rolled every few frames.
+B) Code: a React component. Draw soft radial blobs to a small canvas, upscale to a grid of card size / pixel, then build the final canvas by copying, for each pixel, the colour of a random nearby pixel. Put children in a layer with mix-blend-mode: difference so white content inverts the gradient. Props: children, colors, scatter, pixel.
 ```
 
 To keep the effect, leave TECHNIQUE as it is. The inversion rule and the
-grain-last order are what make it work. The gradient colours are safe to
+per-pixel scatter are what make it work. The gradient colours are safe to
 change, and the overlay's colours follow automatically, so a cool palette
 gives a warm negative. Delete the OUTPUT option you are not using.

@@ -1016,15 +1016,19 @@
         "grainy gradient background",
         "difference blend logo",
         "invert cursor",
-        "logo shows negative of background"
+        "logo shows negative of background",
+        "spray paint gradient",
+        "dithered gradient",
+        "pixel scatter gradient"
       ],
-      "summary": "A blurred, grainy gradient background. Anything placed on top of it, drawn in white (a logo, a word, a shape, a circle following the cursor), shows the exact negative of the gradient behind it.",
+      "summary": "A vivid gradient whose colours scatter into each other pixel by pixel, like spray paint. Anything placed on top of it, drawn in white (a logo, a word, a shape, a circle following the cursor), shows the exact negative of the gradient behind it.",
       "tags": [
         "background",
         "card",
         "poster",
         "gradient",
-        "grain",
+        "dither",
+        "pixel",
         "invert",
         "blend-mode",
         "logo",
@@ -1061,11 +1065,11 @@
       },
       "ports": [],
       "techniques": [
-        "gradient from soft rotated radial-gradient ellipses on a 160px canvas, upscaled with a CSS blur and oversized 12% to hide blurred edges",
-        "children in a white layer with mix-blend-mode: difference inside an isolate card give an exact 1 - rgb negative of the gradient only",
-        "noise canvas on top of everything with mix-blend-mode: hard-light, so grain specks light and dark areas without graying the hue"
+        "smooth field from soft rotated radial-gradient ellipses on a 96px canvas, upscaled to the output pixel grid",
+        "scatter dither: each output pixel copies a random nearby pixel (triangular distance distribution), so flat areas stay clean and colour edges spray apart as hard pixels",
+        "children in a white layer with mix-blend-mode: difference inside an isolate card give an exact 1 - rgb negative of the gradient only"
       ],
-      "notes": "Derived from a poster reference via the visual-to-prompt skill. The reference's monogram and trademark badge were not carried over."
+      "notes": "Derived from a poster reference (the inversion) and a gradient image (the scattered colour field) via the visual-to-prompt skill. The poster's monogram and trademark badge were not carried over."
     }
   ]
 }
