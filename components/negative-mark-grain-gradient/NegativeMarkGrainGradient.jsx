@@ -41,7 +41,7 @@ function DefaultMark() {
 export default function NegativeMarkGrainGradient({
   colors,
   scatter = 0.07,
-  pixel = 2,
+  grain = 2,
   children,
   className,
   style,
@@ -54,8 +54,11 @@ export default function NegativeMarkGrainGradient({
   useEffect(() => {
     const card = cardRef.current;
     const draw = () => {
-      const w = Math.round(card.clientWidth / pixel);
-      const h = Math.round(card.clientHeight / pixel);
+      // Work in physical pixels so the grain is crisp on retina screens.
+      // `grain` is the cell size in physical pixels.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round((card.clientWidth * dpr) / grain);
+      const h = Math.round((card.clientHeight * dpr) / grain);
       if (!w || !h) return;
 
       // 1. A smooth field: soft ellipses on a small canvas, upscaled to the
@@ -89,9 +92,10 @@ export default function NegativeMarkGrainGradient({
       f.drawImage(small, 0, 0, w, h);
       const src = f.getImageData(0, 0, w, h).data;
 
-      // 2. Scatter: each output pixel copies the colour of a random nearby
-      //    pixel. Flat areas stay clean; where colours meet, they spray into
-      //    each other as single pixels instead of blending smoothly.
+      // 2. Scatter: each output pixel mixes the colours of two random nearby
+      //    pixels, mostly the first. Flat areas stay clean; where colours
+      //    meet, they spray into each other as fine specks, some pure and some
+      //    in-between shades, instead of blending smoothly.
       const out = canvasRef.current;
       out.width = w;
       out.height = h;
@@ -99,18 +103,22 @@ export default function NegativeMarkGrainGradient({
       const img = o.createImageData(w, h);
       const d = img.data;
       const R = scatter * w;
+      const pick = (x, y) => {
+        // Triangular distance: most samples stay close, a few fly far.
+        const a = Math.random() * Math.PI * 2;
+        const r = R * (Math.random() + Math.random() - 1);
+        const sx = Math.min(w - 1, Math.max(0, Math.round(x + Math.cos(a) * r)));
+        const sy = Math.min(h - 1, Math.max(0, Math.round(y + Math.sin(a) * r)));
+        return (sy * w + sx) * 4;
+      };
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
-          // Triangular distribution: most samples stay close, a few fly far.
-          const a = Math.random() * Math.PI * 2;
-          const r = R * (Math.random() + Math.random() - 1);
-          const sx = Math.min(w - 1, Math.max(0, Math.round(x + Math.cos(a) * r)));
-          const sy = Math.min(h - 1, Math.max(0, Math.round(y + Math.sin(a) * r)));
           const i = (y * w + x) * 4;
-          const j = (sy * w + sx) * 4;
-          d[i] = src[j];
-          d[i + 1] = src[j + 1];
-          d[i + 2] = src[j + 2];
+          const j = pick(x, y);
+          const k = pick(x, y);
+          d[i] = src[j] * 0.7 + src[k] * 0.3;
+          d[i + 1] = src[j + 1] * 0.7 + src[k + 1] * 0.3;
+          d[i + 2] = src[j + 2] * 0.7 + src[k + 2] * 0.3;
           d[i + 3] = 255;
         }
       }
@@ -120,7 +128,7 @@ export default function NegativeMarkGrainGradient({
     const ro = new ResizeObserver(draw);
     ro.observe(card);
     return () => ro.disconnect();
-  }, [key, scatter, pixel]);
+  }, [key, scatter, grain]);
 
   const layer = { position: "absolute", inset: 0, width: "100%", height: "100%" };
 

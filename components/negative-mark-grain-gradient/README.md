@@ -53,16 +53,18 @@ Then open `components/negative-mark-grain-gradient/demo.html`.
 | `children` | node | the M mark | What gets inverted. Draw it in white for a full negative; grays give a partial one |
 | `colors` | object | see below | Any of `base`, `red`, `warm`, `light`, `mist`, `cyan`, `blue`, `deep`, as 6-digit hex. Defaults `#00032B`, `#E21C0C`, `#F0922E`, `#FFFFFF`, `#C9BBBF`, `#52C4EA`, `#3462B3`, `#14078A` |
 | `scatter` | number | `0.07` | How far pixels scatter, as a fraction of card width. `0` is a smooth gradient; `0.15` is very sprayed |
-| `pixel` | number | `2` | CSS px per pixel. Raise it for a chunkier, more visible grain |
+| `grain` | number | `2` | Grain cell size in physical screen pixels (1 CSS px on a retina screen). Raise it for a coarser grain |
 | `className`, `style` | | | Passed to the card. It is square by default; override `aspectRatio`, add a `borderRadius`, and so on |
 
 ## How it works
 
 1. **Smooth field.** Nine soft rotated ellipses, each a radial gradient, are
    drawn on a 96px canvas over the navy base, then upscaled with smoothing to
-   the output grid (card size divided by `pixel`).
-2. **Scatter.** Each output pixel copies the colour of a random nearby pixel
-   in that field, at a random angle and a distance from a triangular
+   the output grid: the card's size in physical pixels (up to 2x) divided by
+   `grain`, so the grain stays crisp on retina screens.
+2. **Scatter.** Each output pixel mixes the colours of two random nearby
+   pixels in that field (70/30), so specks come out both pure and in-between
+   shades. Each sample is taken at a random angle and a distance from a triangular
    distribution up to `scatter` × width. Flat areas copy their own colour and
    stay clean. Where two colours meet, pixels of each land in the other, so the
    edge sprays apart instead of blending, and stray pixels fly furthest at the
@@ -86,7 +88,7 @@ The overlay has no colour of its own. It is only a shape.
 
 TECHNIQUE
 Gradient: 6 to 9 soft colour blobs over a dark base, sweeping diagonally, big enough to cross the overlay so it passes over several colours. The left third stays dark.
-Scatter: no blur and no gray noise. Each pixel (about [PIXEL, default 2px]) takes the colour of a random nearby point up to [SCATTER, default 7% of width] away. Flat areas stay clean and saturated; where colours meet they spray into each other as single hard pixels, like airbrush overspray.
+Scatter: no blur and no gray noise. Each pixel (about [GRAIN, default 1 CSS px, at screen resolution]) mixes the colours of two random nearby points (70/30) up to [SCATTER, default 7% of width] away. Flat areas stay clean and saturated; where colours meet they spray into each other as single hard pixels, like airbrush overspray.
 Negative: the overlay shows the exact inverse of the pixels beneath it (in code, a white fill with mix-blend-mode: difference, or 1 - rgb in a shader). Dark under it turns light, orange turns blue, red turns cyan. Counters and holes in the shape show the original gradient.
 
 PALETTE
@@ -107,7 +109,7 @@ Card with one rounded corner [CORNER, default bottom-left, radius 10% of card wi
 OUTPUT
 [Pick one and delete the other:]
 A) Video: [DURATION, default 6s] loop, gradient drifting slowly, overlay fixed, scatter re-rolled every few frames.
-B) Code: a React component. Draw soft radial blobs to a small canvas, upscale to a grid of card size / pixel, then build the final canvas by copying, for each pixel, the colour of a random nearby pixel. Put children in a layer with mix-blend-mode: difference so white content inverts the gradient. Props: children, colors, scatter, pixel.
+B) Code: a React component. Draw soft radial blobs to a small canvas, upscale to a grid of card size / pixel, then build the final canvas at device resolution by mixing, for each pixel, the colours of two random nearby pixels. Put children in a layer with mix-blend-mode: difference so white content inverts the gradient. Props: children, colors, scatter, grain.
 ```
 
 To keep the effect, leave TECHNIQUE as it is. The inversion rule and the
