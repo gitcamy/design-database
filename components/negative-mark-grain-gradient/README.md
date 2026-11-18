@@ -1,24 +1,20 @@
 # negative-mark-grain-gradient
 
-A card filled with a heavily blurred gradient of soft colour bands (black,
-red-orange, amber, off-white, rust), covered in coarse film grain and clipped
-to one large rounded corner. Whatever sits on top, whether a mark, a word, an
-uploaded image or the cursor, has no colour of its own. It shows the
-photographic negative of the gradient beneath it: orange turns sky blue and
-black turns near-white. The grain is laid over everything last, overlay
-included, so the inverted shape looks printed into the card, not stuck on.
+A blurred, grainy gradient background. Anything you put on top of it shows the
+negative of the gradient behind it: over orange it turns blue, over black it
+turns white. Put a logo, a word, a shape or a cursor-following circle inside
+it, drawn in white, and the blend does the rest.
 
-React, two `<canvas>` elements and CSS blending. No dependencies. Derived from
-a poster reference via the `visual-to-prompt` skill. The gradient, the grain,
-the inversion and the one-corner card shape come from that reference. The
-reference's monogram and its small trademark badge do not.
+React and two `<canvas>` elements, no dependencies. Derived from a poster
+reference via the `visual-to-prompt` skill. The reference's monogram and its
+small trademark badge were not carried over.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `NegativeMarkGrainGradient.jsx` | The component. Copy anywhere in a React project. |
-| `demo.html` | No-build preview with controls: mark, text, or a dropped or chosen image; follow cursor; cursor dot; drift; palette. |
+| `demo.html` | No-build preview: built-in mark, typed text, or a circle that follows the cursor. |
 | `README.md` | This file, including the reusable prompt template. |
 
 ## Usage
@@ -26,30 +22,19 @@ reference's monogram and its small trademark badge do not.
 ```jsx
 import NegativeMarkGrainGradient from "./NegativeMarkGrainGradient";
 
-// Default: the built-in M mark, bottom-left, ember palette
+// The built-in M mark, bottom-left
 <NegativeMarkGrainGradient />
 
-// A word
-<NegativeMarkGrainGradient text="Megamind" overlaySize={0.6} />
-
-// An uploaded logo or object photo, turned into a silhouette
-<NegativeMarkGrainGradient image={url} />
-
-// Your own SVG. Fill it white; the blend does the rest.
-<NegativeMarkGrainGradient>
-  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff" /></svg>
+// Anything else: position it yourself, draw it white
+<NegativeMarkGrainGradient style={{ borderRadius: "0 0 0 56px" }}>
+  <img src="/logo-white.png" style={{ position: "absolute", left: "8%", bottom: "8%", width: "45%" }} />
 </NegativeMarkGrainGradient>
-
-// Cursor treatments
-<NegativeMarkGrainGradient follow />          // the overlay tracks the pointer
-<NegativeMarkGrainGradient cursor={120} />    // a 120px inverting dot replaces the cursor
-
-// Moving background, cool palette
-<NegativeMarkGrainGradient drift={20} animateGrain colors="tide" />
 ```
 
-The card sizes to its container's width and takes its height from `ratio`.
-Next.js App Router: add `"use client"` as the first line.
+Children sit in a layer that covers the whole card, so position them with
+`position: absolute`. The layer's `color` is white, so text inherits it. For
+a cursor effect, render a white circle at the pointer position, as the demo
+does. Next.js App Router: add `"use client"` as the first line.
 
 ## Demo
 
@@ -57,80 +42,33 @@ Next.js App Router: add `"use client"` as the first line.
 python3 -m http.server 8793
 ```
 
-Then open `components/negative-mark-grain-gradient/demo.html`. Drag an image
-anywhere onto the page to use it as the overlay.
+Then open `components/negative-mark-grain-gradient/demo.html`.
 
 ## Props
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `children` | node | | Custom overlay. Draw it in white (`#fff`) for a pure negative; grays give a partial one. Takes priority over `image` and `text` |
-| `image` | string | | URL of an image to use as the overlay. Turned into a white silhouette (see How it works) |
-| `imageThreshold` | number | `0.18` | How different from the corner colour a pixel must be to count as the subject, for opaque images. Raise it if the background bleeds in |
-| `text` | string | | A word or short phrase to use as the overlay. Ignored when `image` or `children` is set |
-| `font`, `fontWeight` | string, number | `"Archivo Black", "Arial Black", system-ui, sans-serif`, `900` | For `text` |
-| `colors` | string or object | `"ember"` | A preset name (`ember`, `tide`, `orchard`) or an object with any of `base`, `light`, `hot`, `warm`, `glow`, `deep`. Missing keys fall back to `ember` |
-| `bands` | array | `DEFAULT_BANDS` | The ellipses that make the gradient: `{ role or color, x, y, rx, ry, rot }`. `x`, `y` are fractions of the card's width and height; `rx`, `ry` are fractions of its width; `rot` is in degrees |
-| `grain` | number | `0.45` | Grain strength (the opacity of the noise layer) |
-| `grainSize` | number | `1.5` | CSS px per grain |
-| `animateGrain` | boolean | `false` | Cycles 4 noise frames at 12fps, like film |
-| `drift` | number | `0` | Seconds per drift cycle of the gradient bands. `0` is static |
-| `anchor` | `[x, y]` | `[0.3, 0.76]` | Centre of the overlay, as fractions of the card |
-| `overlaySize` | number | `0.45` | Overlay width as a fraction of card width |
-| `follow` | boolean | `false` | The overlay tracks the pointer 1:1 and eases back to `anchor` when it leaves |
-| `cursor` | number | `0` | Diameter in px of an inverting dot that replaces the cursor over the card. `0` is off |
-| `corner` | string | `"bottom-left"` | Which corner is rounded: `bottom-left`, `bottom-right`, `top-left`, `top-right`, `all`, `none` |
-| `cornerRadius` | number | `0.1` | As a fraction of card width |
-| `ratio` | string | `"17 / 20"` | CSS `aspect-ratio` of the card |
-| `label` | string | `"Megamind Labs"` | Accessible name (`role="img"`) |
-| `className`, `style` | | | Passed to the card `<div>` |
-
-`DEFAULT_BANDS` and `PALETTES` are also exported, so a variant can start from
-them.
+| `children` | node | the M mark | What gets inverted. Draw it in white for a full negative; grays give a partial one |
+| `colors` | object | see below | Any of `base`, `light`, `hot`, `warm`, `glow`, `deep`, as 6-digit hex. Defaults `#1A1A1A`, `#ECE8E6`, `#E34818`, `#F08F2A`, `#F2B27A`, `#973F35` |
+| `grain` | number | `0.45` | Grain strength, 0 to 1 |
+| `className`, `style` | | | Passed to the card. It is `17 / 20` by default; override `aspectRatio`, add a `borderRadius`, and so on |
 
 ## How it works
 
-1. **Gradient.** Each band is a rotated ellipse filled with a radial gradient
-   that holds its colour to 45% of the radius and fades out by the edge. They
-   are drawn on a canvas only 160px wide, which the browser upscales to the
-   card, and a CSS blur of about 1.2% of card width removes any trace of
-   pixels. The canvas is 12% larger than the card so the blur never shows a
-   soft edge. With `drift`, each band's centre and angle move on its own sine
-   phase and the small canvas is redrawn every frame, which is cheap.
-2. **Negative.** The overlay is white and has `mix-blend-mode: difference`.
-   Difference with white is `1 - colour`, an exact inversion of whatever is
-   under it. The card has `isolation: isolate`, so the overlay only inverts the
-   gradient, never the page behind the card. Holes in the shape show the
-   original gradient, as in the reference. The cursor dot is a second white
-   difference layer.
-3. **Grain, last.** A canvas of uniform random grays, one canvas pixel per
-   `grainSize` CSS px with `image-rendering: pixelated`, sits on top of
-   everything with `mix-blend-mode: hard-light`. Hard-light multiplies where
-   the noise is dark and screens where it is light, so white areas get dark
-   specks and black areas get light ones while colours keep their hue. Normal
-   alpha blending looked flat and gray by comparison. Because it is the top
-   layer, the inverted overlay is grained too.
-4. **Image silhouettes.** An image is drawn to an offscreen canvas (at most
-   1200px). If more than 2% of it is transparent, the alpha channel is the
-   shape. Otherwise the four corners are averaged as the background colour,
-   and each pixel's alpha comes from its colour distance to that background,
-   with a soft 0.12 ramp above `imageThreshold`. Every pixel is then painted
-   white. A cross-origin image that taints the canvas falls back to a CSS alpha
-   mask.
+1. **Gradient.** Eight soft rotated ellipses, each a radial gradient, are drawn
+   on a canvas only 160px wide. The browser upscales it to the card, and a CSS
+   blur of about 1.2% of the card width smooths it. The canvas is 12% larger
+   than the card so the blur's soft edge is never visible.
+2. **Negative.** The children's layer has `mix-blend-mode: difference`.
+   Difference with white is `1 - colour`, an exact inversion of what is
+   underneath. The card has `isolation: isolate`, so only the gradient is
+   inverted, never the page behind the card.
+3. **Grain, last.** A canvas of random grays sits on top of everything with
+   `mix-blend-mode: hard-light`. That darkens light areas and lightens dark
+   ones while keeping colours rich. Because it is on top, the inverted shape
+   is grainy too, so it looks printed in rather than stuck on.
 
-## Caveats
-
-- In the reference the card's outer edge is dithered by the grain. Here the
-  edge is a clean clip.
-- Opaque images work best when the subject sits on a plain, even background.
-  A busy photo produces a busy silhouette; cut it out first.
-- `drift` redraws the gradient every frame while the card is mounted. It is
-  turned off under `prefers-reduced-motion`, as is `animateGrain`.
-- The default band layout was matched by eye to the reference at about
-  17:20. Very wide or very tall `ratio` values stretch the bands; adjust
-  `bands` for those.
-- `difference` is not a true inversion of the grain itself, but the grain is
-  above the overlay, so it is never inverted.
+The canvases redraw only when the card is resized.
 
 ## Reusable prompt template
 

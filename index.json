@@ -1013,25 +1013,22 @@
       "aliases": [
         "inverted logo on gradient",
         "negative logo",
-        "grainy gradient card",
+        "grainy gradient background",
         "difference blend logo",
-        "film grain gradient",
         "invert cursor",
         "logo shows negative of background"
       ],
-      "summary": "A card filled with a heavily blurred gradient of soft colour bands under coarse film grain, with one rounded corner. A mark, word, uploaded image or the cursor sits on top with no colour of its own: it shows the exact negative of the gradient beneath it, and the grain covers it too so it reads as printed in.",
+      "summary": "A blurred, grainy gradient background. Anything placed on top of it, drawn in white (a logo, a word, a shape, a circle following the cursor), shows the exact negative of the gradient behind it.",
       "tags": [
+        "background",
         "card",
-        "hero",
         "poster",
         "gradient",
         "grain",
-        "noise",
         "invert",
         "blend-mode",
         "logo",
         "cursor",
-        "upload",
         "canvas",
         "no-build"
       ],
@@ -1065,10 +1062,8 @@
       "ports": [],
       "techniques": [
         "gradient from soft rotated radial-gradient ellipses on a 160px canvas, upscaled with a CSS blur and oversized 12% to hide blurred edges",
-        "white overlay with mix-blend-mode: difference inside an isolate card gives an exact 1 - rgb negative of the gradient only",
-        "uniform noise canvas on top of everything with mix-blend-mode: hard-light, so grain specks both light and dark areas without graying the hue",
-        "uploaded images become white silhouettes: alpha if transparent, else keyed by colour distance from the averaged corner colour",
-        "optional drift redraws the small canvas per frame with per-band sine phases"
+        "children in a white layer with mix-blend-mode: difference inside an isolate card give an exact 1 - rgb negative of the gradient only",
+        "noise canvas on top of everything with mix-blend-mode: hard-light, so grain specks light and dark areas without graying the hue"
       ],
       "notes": "Derived from a poster reference via the visual-to-prompt skill. The reference's monogram and trademark badge were not carried over."
     }
