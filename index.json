@@ -1006,6 +1006,71 @@
         "intro lerps each grain from a wavy concentric-ring ellipse to its home with easeOutCubic and a random delay"
       ],
       "notes": "Derived from a screen recording via the visual-to-prompt skill. Source brand, tagline copy and the tagline's colour sweep were not carried over."
+    },
+    {
+      "name": "negative-mark-grain-gradient",
+      "path": "components/negative-mark-grain-gradient",
+      "aliases": [
+        "inverted logo on gradient",
+        "negative logo",
+        "grainy gradient card",
+        "difference blend logo",
+        "film grain gradient",
+        "invert cursor",
+        "logo shows negative of background"
+      ],
+      "summary": "A card filled with a heavily blurred gradient of soft colour bands under coarse film grain, with one rounded corner. A mark, word, uploaded image or the cursor sits on top with no colour of its own: it shows the exact negative of the gradient beneath it, and the grain covers it too so it reads as printed in.",
+      "tags": [
+        "card",
+        "hero",
+        "poster",
+        "gradient",
+        "grain",
+        "noise",
+        "invert",
+        "blend-mode",
+        "logo",
+        "cursor",
+        "upload",
+        "canvas",
+        "no-build"
+      ],
+      "stack": [
+        "react",
+        "canvas"
+      ],
+      "language": "jsx",
+      "dependencies": [],
+      "setup": [],
+      "files": [
+        {
+          "path": "NegativeMarkGrainGradient.jsx",
+          "role": "component",
+          "dest": "components/NegativeMarkGrainGradient.jsx"
+        },
+        {
+          "path": "demo.html",
+          "role": "demo"
+        },
+        {
+          "path": "README.md",
+          "role": "docs"
+        }
+      ],
+      "demo": {
+        "file": "demo.html",
+        "serve": "python3 -m http.server 8793",
+        "build_required": false
+      },
+      "ports": [],
+      "techniques": [
+        "gradient from soft rotated radial-gradient ellipses on a 160px canvas, upscaled with a CSS blur and oversized 12% to hide blurred edges",
+        "white overlay with mix-blend-mode: difference inside an isolate card gives an exact 1 - rgb negative of the gradient only",
+        "uniform noise canvas on top of everything with mix-blend-mode: hard-light, so grain specks both light and dark areas without graying the hue",
+        "uploaded images become white silhouettes: alpha if transparent, else keyed by colour distance from the averaged corner colour",
+        "optional drift redraws the small canvas per frame with per-band sine phases"
+      ],
+      "notes": "Derived from a poster reference via the visual-to-prompt skill. The reference's monogram and trademark badge were not carried over."
     }
   ]
 }
