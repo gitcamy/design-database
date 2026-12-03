@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>flow-line-field</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+  html, body, #root { margin: 0; height: 100%; }
+  body { font: 12px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  .panel { position: fixed; left: 16px; bottom: 16px; z-index: 2; width: 232px; padding: 14px;
+           background: rgba(255,255,255,.92); color: #1b1b19; border-radius: 10px;
+           box-shadow: 0 4px 24px rgba(0,0,0,.18); display: grid; gap: 10px; }
+  .panel.hidden > :not(.top) { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .top button { border: 0; background: none; cursor: pointer; font: inherit; color: #666; }
+  .swatches { display: flex; gap: 6px; }
+  .sw { width: 30px; height: 30px; border-radius: 6px; cursor: pointer; border: 2px solid transparent;
+        padding: 0; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+  .sw.on { border-color: #1b1b19; }
+  .sw i { position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-radius: 50%; }
+  label { display: grid; grid-template-columns: 52px 1fr 34px; align-items: center; gap: 6px; }
+  label span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: #666; }
+  input[type=range] { width: 100%; }
+  .colors { display: flex; gap: 10px; }
+  .colors label { grid-template-columns: auto 1fr; }
+  input[type=color] { width: 28px; height: 22px; border: 0; padding: 0; background: none; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 6px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: inherit; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Transpiles the component in the browser so there is one source of truth.
+// Serve the repo over http; a file:// open will fail on fetch.
+(async () => {
+  const src = await (await fetch("./FlowLineField.jsx?v=" + Date.now())).text();
+  const body = src
+    .replace(/^import[\s\S]*?from "react";\n/m, "")
+    .replace("export const PRESETS", "const PRESETS")
+    .replace("export default function", "function");
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
+  const prelude = "const { useEffect, useRef } = React;\n";
+  const { FlowLineField, PRESETS } = new Function("React", prelude + code +
+    "; return { FlowLineField, PRESETS };")(React);
+  const h = React.createElement;
+  const q = new URLSearchParams(location.search);
+
+  function Demo() {
+    const [preset, setPreset] = React.useState(q.get("preset") || "chartreuse");
+    const [bg, setBg] = React.useState(PRESETS[preset].background);
+    const [ink, setInk] = React.useState(PRESETS[preset].ink);
+    const [detail, setDetail] = React.useState(+(q.get("detail") ?? 0.55));
+    const [angle, setAngle] = React.useState(+(q.get("angle") ?? -8));
+    const [warp, setWarp] = React.useState(+(q.get("warp") ?? 1));
+    const [stroke, setStroke] = React.useState(1);
+    const [seed, setSeed] = React.useState(+(q.get("seed") ?? 7));
+    const [drift, setDrift] = React.useState(q.get("speed") ? +q.get("speed") : 0);
+    const [open, setOpen] = React.useState(q.get("ui") !== "0");
+
+    const pick = (k) => { setPreset(k); setBg(PRESETS[k].background); setInk(PRESETS[k].ink); };
+    const slider = (name, val, set, min, max, stepv, fmt = (v) => v) =>
+      h("label", null, h("span", null, name),
+        h("input", { type: "range", min, max, step: stepv, value: val, onChange: (e) => set(+e.target.value) }),
+        h("span", null, fmt(val)));
+
+    return h(React.Fragment, null,
+      h(FlowLineField, { background: bg, ink, detail, angle, warp, strokeWidth: stroke, seed, speed: drift,
+        style: { height: "100vh" } }),
+      q.get("ui") === "0" ? null : h("div", { className: "panel" + (open ? "" : " hidden") },
+        h("div", { className: "top" }, "flow-line-field",
+          h("button", { onClick: () => setOpen(!open) }, open ? "hide" : "show")),
+        h("div", { className: "swatches" }, Object.entries(PRESETS).map(([k, p]) =>
+          h("button", { key: k, title: k, className: "sw" + (k === preset ? " on" : ""), onClick: () => pick(k),
+            style: { background: p.background } }, h("i", { style: { background: p.ink } })))),
+        h("div", { className: "colors" },
+          h("label", null, h("span", null, "BG"), h("input", { type: "color", value: bg, onChange: (e) => setBg(e.target.value) })),
+          h("label", null, h("span", null, "Ink"), h("input", { type: "color", value: ink, onChange: (e) => setInk(e.target.value) }))),
+        slider("Detail", detail, setDetail, 0, 1, 0.01, (v) => v.toFixed(2)),
+        slider("Warp", warp, setWarp, 0, 2, 0.01, (v) => v.toFixed(2)),
+        slider("Angle", angle, setAngle, -60, 60, 1, (v) => v + "°"),
+        slider("Stroke", stroke, setStroke, 0.5, 3, 0.1, (v) => v.toFixed(1)),
+        h("div", { className: "row" },
+          h("button", { onClick: () => setSeed(Math.floor(Math.random() * 1e6)) }, "New seed"),
+          h("button", { onClick: () => setDrift(drift ? 0 : 1) }, drift ? "Stop drift" : "Drift")))
+    );
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+})();
+</script>
+</body>
+</html>

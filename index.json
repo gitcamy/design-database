@@ -1006,6 +1006,69 @@
         "intro lerps each grain from a wavy concentric-ring ellipse to its home with easeOutCubic and a random delay"
       ],
       "notes": "Derived from a screen recording via the visual-to-prompt skill. Source brand, tagline copy and the tagline's colour sweep were not carried over."
+    },
+    {
+      "name": "flow-line-field",
+      "path": "components/flow-line-field",
+      "aliases": [
+        "line texture background",
+        "flow lines",
+        "wavy lines background",
+        "silk lines",
+        "sand ripple lines",
+        "topographic lines background",
+        "contour line texture",
+        "flow art"
+      ],
+      "summary": "A two-colour background of hundreds of thin parallel lines rippling across the frame. A shared noise swell keeps most lines evenly spaced, while a tanh crease term pinches them together and folds them over each other into thin bright seams. A single detail control trades many dense, overlapping lines for a few calm, separated ones. Five colourway presets, plus custom colours, angle, warp, seed and an optional slow drift.",
+      "tags": [
+        "background",
+        "texture",
+        "lines",
+        "generative",
+        "noise",
+        "canvas",
+        "pattern",
+        "hero",
+        "section",
+        "no-build"
+      ],
+      "stack": [
+        "react"
+      ],
+      "language": "jsx",
+      "dependencies": [],
+      "setup": [],
+      "files": [
+        {
+          "path": "FlowLineField.jsx",
+          "role": "component",
+          "dest": "components/FlowLineField.jsx"
+        },
+        {
+          "path": "demo.html",
+          "role": "demo"
+        },
+        {
+          "path": "README.md",
+          "role": "docs"
+        }
+      ],
+      "demo": {
+        "file": "demo.html",
+        "serve": "python3 -m http.server 8000",
+        "build_required": false
+      },
+      "ports": [],
+      "techniques": [
+        "stack of straight polylines drawn in a frame rotated by `angle`, all in one path and one stroke()",
+        "seeded 3D simplex fBm swell sampled at (position along line, line base height) so neighbours move together",
+        "crease term -K*tanh(r/0.3) on a stretched single-octave ridge field squeezes lines onto its zero contours; K is set so the squeeze passes 1 and lines fold",
+        "opaque overprinting lines make seam brightness come purely from line density",
+        "low-frequency mask fades creases out over part of the frame so seams start and stop",
+        "detail maps to line count (36 to 300), noise frequency and octave count at once"
+      ],
+      "notes": "Derived from static Figma background frames via the visual-to-prompt skill. The five colourways are the source file's own hex values. The source used vector flow-field streamlines; this rebuild uses height-map displacement, so lines never end mid-frame."
     }
   ]
 }
