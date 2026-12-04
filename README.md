@@ -1,7 +1,7 @@
-<h1 align="center">design-database</h1>
+<h1 align="center">Source MTRL</h1>
 
 <p align="center">
-  Interaction, motion and material studies for the web.<br>
+  Source material for interfaces that move.<br>
   Small, self-contained components with live demos, documented props, and notes on how they work.
 </p>
 
@@ -94,10 +94,13 @@ components without walking the folders.
 - Include a `demo.html` that runs without a build step where practical.
 - Document every exposed prop in the component's README.
 - Add every component to `index.json` and to the preview grid above. `index.json`
-  is the machine-readable catalogue — name, aliases, tags, stack,
+  is the machine-readable catalogue — name, aliases, tagline, prompt, tags, stack,
   dependencies, file destinations, and the techniques worth reusing. Tools
   read it instead of walking the folders, so a component missing from it is
   effectively invisible.
+- The gallery card shows the entry's `tagline` (one short sentence) and its **Copy prompt**
+  button copies the entry's `prompt`, so keep `prompt` in step with the README's
+  "Reusable prompt" section.
 - Previews (`docs/previews/<name>.png`, 1280×800) are captured from each demo by the
   Previews workflow when a component lands on `main`. To make one locally: `npm i && npm run previews`.
 
