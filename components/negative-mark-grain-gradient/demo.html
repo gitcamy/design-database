@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>negative-mark-grain-gradient</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400&display=swap" rel="stylesheet" />
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+  html, body { margin: 0; background: #F0F0F0; color: #1b1b19; font: 400 13px/1.4 Inter, system-ui, sans-serif; }
+  .page { min-height: 100vh; display: grid; place-items: center; gap: 16px; padding: 24px; box-sizing: border-box; }
+  .stage { width: min(600px, 100%, 78vh); }
+  .card { border-radius: 0 0 0 56px; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .controls button, .controls input {
+    font: inherit; padding: 6px 10px; border: 1px solid #c9c9c6; background: #fafaf8; border-radius: 6px; color: inherit; }
+  .controls button[aria-pressed=true] { background: #1b1b19; color: #fafaf8; border-color: #1b1b19; }
+  .word { position: absolute; left: 8%; bottom: 6%; margin: 0; font: 900 clamp(40px, 13vw, 96px)/1 "Archivo Black", sans-serif; letter-spacing: -0.03em; }
+  .dot { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: #fff; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Transpiles the component in the browser so there is one source of truth.
+// Serve this folder over http; a file:// open will fail on fetch.
+(async () => {
+  const src = await (await fetch("./NegativeMarkGrainGradient.jsx?v=" + Date.now())).text();
+  const body = src.replace(/^import[\s\S]*?from "react";\n/m, "").replace("export default function", "function");
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
+  const Card = new Function("React", "const { useEffect, useRef } = React;\n" + code + "; return NegativeMarkGrainGradient;")(React);
+  const h = React.createElement;
+  const { useState } = React;
+
+  function Demo() {
+    const [mode, setMode] = useState("mark");
+    const [text, setText] = useState("Megamind");
+    const [pos, setPos] = useState(null);
+
+    // Whatever goes inside the card is drawn white and gets inverted.
+    let inside = null; // null = the built-in mark
+    if (mode === "text") inside = h("p", { className: "word" }, text);
+    if (mode === "cursor") inside = pos && h("div", { className: "dot", style: { left: pos[0], top: pos[1] } });
+
+    const btn = (m, label) => h("button", { "aria-pressed": mode === m, onClick: () => setMode(m) }, label);
+    return h("div", { className: "page" },
+      h("div", {
+          className: "stage",
+          onPointerMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); setPos([e.clientX - r.left, e.clientY - r.top]); },
+          onPointerLeave: () => setPos(null),
+          style: { cursor: mode === "cursor" ? "none" : undefined },
+        },
+        h(Card, { className: "card" }, inside)),
+      h("div", { className: "controls" },
+        btn("mark", "Mark"), btn("text", "Text"), btn("cursor", "Cursor"),
+        mode === "text" && h("input", { value: text, onChange: (e) => setText(e.target.value) })));
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+})();
+</script>
+</body>
+</html>

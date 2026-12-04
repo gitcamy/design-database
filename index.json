@@ -1008,6 +1008,70 @@
       "notes": "Derived from a screen recording via the visual-to-prompt skill. Source brand, tagline copy and the tagline's colour sweep were not carried over."
     },
     {
+      "name": "negative-mark-grain-gradient",
+      "path": "components/negative-mark-grain-gradient",
+      "aliases": [
+        "inverted logo on gradient",
+        "negative logo",
+        "grainy gradient background",
+        "difference blend logo",
+        "invert cursor",
+        "logo shows negative of background",
+        "spray paint gradient",
+        "dithered gradient",
+        "pixel scatter gradient"
+      ],
+      "summary": "A vivid gradient whose colours scatter into each other pixel by pixel, like spray paint. Anything placed on top of it, drawn in white (a logo, a word, a shape, a circle following the cursor), shows the exact negative of the gradient behind it.",
+      "tags": [
+        "background",
+        "card",
+        "poster",
+        "gradient",
+        "dither",
+        "pixel",
+        "invert",
+        "blend-mode",
+        "logo",
+        "cursor",
+        "canvas",
+        "no-build"
+      ],
+      "stack": [
+        "react",
+        "canvas"
+      ],
+      "language": "jsx",
+      "dependencies": [],
+      "setup": [],
+      "files": [
+        {
+          "path": "NegativeMarkGrainGradient.jsx",
+          "role": "component",
+          "dest": "components/NegativeMarkGrainGradient.jsx"
+        },
+        {
+          "path": "demo.html",
+          "role": "demo"
+        },
+        {
+          "path": "README.md",
+          "role": "docs"
+        }
+      ],
+      "demo": {
+        "file": "demo.html",
+        "serve": "python3 -m http.server 8793",
+        "build_required": false
+      },
+      "ports": [],
+      "techniques": [
+        "smooth field from soft rotated radial-gradient ellipses on a 96px canvas, upscaled to the output pixel grid",
+        "scatter dither: each output pixel copies a random nearby pixel (triangular distance distribution), so flat areas stay clean and colour edges spray apart as hard pixels",
+        "children in a white layer with mix-blend-mode: difference inside an isolate card give an exact 1 - rgb negative of the gradient only"
+      ],
+      "notes": "Derived from a poster reference (the inversion) and a gradient image (the scattered colour field) via the visual-to-prompt skill. The poster's monogram and trademark badge were not carried over."
+    },
+    {
       "name": "flow-line-field",
       "path": "components/flow-line-field",
       "aliases": [

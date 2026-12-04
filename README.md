@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="16 components" src="https://img.shields.io/badge/components-17-1b1b19">
+  <img alt="18 components" src="https://img.shields.io/badge/components-18-1b1b19">
   <img alt="React" src="https://img.shields.io/badge/React-18-1b1b19">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r169-1b1b19">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1b1b19">
@@ -61,8 +61,8 @@ Click any preview to open its live demo.
 <td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/sand-scatter-wordmark/demo.html"><img src="docs/previews/sand-scatter-wordmark.png" alt="sand-scatter-wordmark preview"></a><br><b><a href="components/sand-scatter-wordmark/">sand-scatter-wordmark</a></b><br><sub>Wordmark built from gold sand grains that the cursor blows into a haze and a spring pulls back, with a raked-sand intro. React + canvas.</sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b><a href="components/negative-mark-grain-gradient/">negative-mark-grain-gradient</a></b> · <a href="https://gitcamy.github.io/design-database/components/negative-mark-grain-gradient/demo.html">demo</a><br><sub>Spray-paint pixel gradient where anything on top, such as a logo, a word or the cursor, shows as the negative of the colours beneath it. React + canvas.</sub></td>
 <td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/flow-line-field/demo.html"><img src="docs/previews/flow-line-field.png" alt="flow-line-field preview"></a><br><b><a href="components/flow-line-field/">flow-line-field</a></b><br><sub>Two-colour background of rippling parallel lines that pinch and fold into bright seams. One detail control from calm and sparse to dense and overlapping. React + canvas.</sub></td>
-<td width="50%" valign="top"></td>
 </tr>
 </table>
 
