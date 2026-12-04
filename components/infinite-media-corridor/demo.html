@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; font: 400 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; color: #1B1B19; }
   body {
@@ -18,21 +18,13 @@
   }
   h1 { margin: 40px 0 0; text-align: center; font: 400 clamp(30px, 4.4vw, 60px)/1.05 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
   .below { text-align: center; padding: 8px 20px 96px; color: #55534E; }
-  .bar {
-    position: fixed; z-index: 60; left: 50%; bottom: 18px; transform: translateX(-50%);
-    display: flex; gap: 8px; font: 11px/1 "SF Mono", ui-monospace, Menlo, monospace;
-  }
-  .bar button {
-    font: inherit; text-transform: uppercase; letter-spacing: 0.12em; padding: 9px 14px;
-    border-radius: 999px; border: 1px solid #1E1E1C22; background: #fff; color: #1E1E1C; cursor: pointer;
-  }
 </style>
 </head>
 <body>
 <h1>Placeholder headline</h1>
 <div id="corridor"></div>
 <p class="below">Images and muted looping video, streamed endlessly from the seam at the back.</p>
-<div class="bar"><button id="pause">Pause</button><button id="dir">Direction: in</button></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // The demo transpiles InfiniteMediaCorridor.jsx in the browser so there is one
 // source of truth. Serve this folder over http, a file:// open will fail on fetch.
@@ -53,22 +45,41 @@
     "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
     "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4",
   ];
-  const items = [];
-  photos.forEach((p, i) => {
-    items.push(p);
-    if (i % 5 === 2) items.push(videos[(i / 5) | 0 ? 1 : 0]);
-  });
-
-  let paused = false;
-  let direction = 1;
   const root = ReactDOM.createRoot(document.getElementById("corridor"));
+  let lastPhoto, items;
   const render = () => {
-    document.getElementById("pause").textContent = paused ? "Play" : "Pause";
-    document.getElementById("dir").textContent = "Direction: " + (direction > 0 ? "in" : "out");
-    root.render(React.createElement(InfiniteMediaCorridor, { items, paused, direction }));
+    const { photo, ...v } = ui.values;
+    if (!items || photo !== lastPhoto) {
+      lastPhoto = photo;
+      items = [];
+      // Your own image or clip takes every other card.
+      photos.forEach((p, i) => {
+        items.push(photo && i % 2 === 0 ? photo : p);
+        if (i % 5 === 2) items.push(videos[(i / 5) | 0 ? 1 : 0]);
+      });
+    }
+    root.render(React.createElement(InfiniteMediaCorridor, { ...v, direction: v.direction === "out" ? -1 : 1, items }));
   };
-  document.getElementById("pause").onclick = () => { paused = !paused; render(); };
-  document.getElementById("dir").onclick = () => { direction = -direction; render(); };
+  const ui = DemoControls.create({
+    name: "infinite-media-corridor",
+    source: "./InfiniteMediaCorridor.jsx",
+    component: "InfiniteMediaCorridor",
+    controls: [
+      { type: "image", key: "photo", prop: "items", label: "Use your own image…" },
+      { type: "select", key: "direction", label: "Direction", options: ["in", "out"], value: "in" },
+      { type: "toggle", key: "paused", label: "Paused", value: false },
+      { type: "toggle", key: "pauseOnHover", label: "Pause on hover", value: false },
+      { type: "color", key: "stripColor", label: "Strip", value: "#0B0B0B" },
+      { type: "range", key: "secondsPerCard", label: "Pace", min: 0.15, max: 2, step: 0.01, value: 0.62, format: (v) => v.toFixed(2) + "s" },
+      { type: "range", key: "stripCards", label: "In strip", min: 1, max: 5, step: 1, value: 2 },
+      { type: "range", key: "cardHeight", label: "Card", min: 30, max: 120, step: 1, value: 62 },
+      { type: "range", key: "growth", label: "Growth", min: 1.1, max: 2, step: 0.01, value: 1.52 },
+      { type: "range", key: "turn", label: "Turn", min: 0, max: 0.6, step: 0.01, value: 0.33 },
+      { type: "range", key: "gap", label: "Gap", min: 0, max: 0.2, step: 0.01, value: 0.05 },
+      { type: "range", key: "radius", label: "Radius", min: 0, max: 0.3, step: 0.01, value: 0.05 },
+    ],
+    onChange: () => render(),
+  });
   render();
 })();
 </script>

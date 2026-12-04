@@ -22,7 +22,7 @@
 </style>
 </head>
 <body>
-<div class="note">Move the pointer. Idle drift when still.</div>
+<script src="../_shared/demo-controls.js"></script>
 <script type="module">
 import * as THREE from "three";
 import { createCastIronMaterial, createMedallion, addMedallionLights, createTiltController } from "./castIronMedallion.js";
@@ -40,11 +40,56 @@ const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
 camera.position.set(0, 0, 3.1);
 
 addMedallionLights(scene, renderer);
-const medallion = createMedallion({ material: createCastIronMaterial() });
-scene.add(medallion);
 // Optional rest pose from the URL, e.g. demo.html#-45,-30,0 (yaw, pitch, roll in degrees).
 const [yaw, pitch, roll] = location.hash.slice(1).split(",").map(Number);
-const tilt = createTiltController(medallion, location.hash ? { rest: { yaw, pitch, roll: roll || 0 } } : {});
+const hasPose = Number.isFinite(yaw) && Number.isFinite(pitch);
+
+let medallion, tilt;
+// Material and geometry options are baked in at creation, so a change rebuilds the medallion.
+function build() {
+  const v = ui.values;
+  if (tilt) {
+    tilt.dispose();
+    scene.remove(tilt.group);
+    medallion.traverse((o) => { o.geometry && o.geometry.dispose(); });
+  }
+  scene.background = new THREE.Color(v.background);
+  document.body.style.background = v.background;
+  medallion = createMedallion({
+    material: createCastIronMaterial({ color: v.color, metalness: v.metalness, roughness: v.roughness, grainScale: v.grainScale,
+      sparkle: v.sparkle, sparkleIntensity: v.sparkleIntensity }),
+    markScale: v.markScale, bandWidth: v.bandWidth,
+  });
+  scene.add(medallion);
+  tilt = createTiltController(medallion, { rest: { yaw: v.yaw, pitch: v.pitch, roll: v.roll }, maxTilt: v.maxTilt, idleAmplitude: v.idleAmplitude });
+  resize();
+}
+const ui = DemoControls.create({
+  name: "cast-iron-medallion-tilt",
+  source: "./castIronMedallion.js",
+  usage: (v) => `createCastIronMaterial({ color: "${v.color}", metalness: ${v.metalness}, roughness: ${v.roughness}, grainScale: ${v.grainScale}, sparkle: ${v.sparkle}, sparkleIntensity: ${v.sparkleIntensity} })
+createMedallion({ material, markScale: ${v.markScale}, bandWidth: ${v.bandWidth} })
+createTiltController(medallion, { rest: { yaw: ${v.yaw}, pitch: ${v.pitch}, roll: ${v.roll} }, maxTilt: ${v.maxTilt}, idleAmplitude: ${v.idleAmplitude} })
+scene.background = "${v.background}"`,
+  controls: [
+    { type: "color", key: "color", label: "Iron", value: "#8C8C8C" },
+    { type: "color", key: "background", label: "BG", value: "#272727" },
+    { type: "range", key: "metalness", label: "Metal", min: 0, max: 1, step: 0.01, value: 0.9 },
+    { type: "range", key: "roughness", label: "Rough", min: 0, max: 1, step: 0.01, value: 0.45 },
+    { type: "range", key: "grainScale", label: "Grain", min: 2, max: 40, step: 1, value: 16 },
+    { type: "toggle", key: "sparkle", label: "Sparkle glints", value: true },
+    { type: "range", key: "sparkleIntensity", label: "Glint", min: 0, max: 20, step: 0.5, value: 7 },
+    { type: "range", key: "markScale", label: "Mark", min: 0.2, max: 0.8, step: 0.01, value: 0.5 },
+    { type: "range", key: "bandWidth", label: "Ring", min: 0.02, max: 0.2, step: 0.01, value: 0.05 },
+    { type: "heading", label: "Pose" },
+    { type: "range", key: "yaw", label: "Yaw", min: -90, max: 90, step: 1, value: hasPose ? yaw : -45, format: (v) => v + "°" },
+    { type: "range", key: "pitch", label: "Pitch", min: -90, max: 90, step: 1, value: hasPose ? pitch : -30, format: (v) => v + "°" },
+    { type: "range", key: "roll", label: "Roll", min: -90, max: 90, step: 1, value: hasPose ? roll || 0 : 0, format: (v) => v + "°" },
+    { type: "range", key: "maxTilt", label: "Tilt", min: 0, max: 40, step: 1, value: 12, format: (v) => v + "°" },
+    { type: "range", key: "idleAmplitude", label: "Idle", min: 0, max: 6, step: 0.1, value: 1.5 },
+  ],
+  onChange: () => build(),
+});
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -56,7 +101,7 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
-resize();
+build();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {

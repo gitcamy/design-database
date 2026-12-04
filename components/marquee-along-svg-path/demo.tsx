@@ -23,7 +23,28 @@ const imgs = [
 const path =
   "M1.12756 531.57C28.0893 516.8 74.8013 483.241 115.862 435.167M115.862 435.167C142.71 403.734 167.142 366.095 182.056 323.447C229.212 188.604 -65.6747 303.582 53.6794 397.09C73.8056 412.858 94.5052 425.626 115.862 435.167ZM115.862 435.167C221.157 482.211 342.426 450.85 489.709 314.125C517.752 288.093 540.139 265.319 557.876 245.305M557.876 245.305C652.19 138.884 615.024 110.493 597.546 85.1004C576.782 54.9327 401.867 14.2899 417.559 188.351C424.308 263.214 481.985 261.608 557.876 245.305ZM557.876 245.305C646.667 226.232 760.389 187.041 846.65 226.667M846.65 226.667C858.081 231.918 869.031 238.554 879.376 246.804C1034.5 370.518 957.576 540.884 843.253 562.658C768.137 576.964 767.606 395.943 846.65 226.667ZM846.65 226.667C887.908 138.309 950.848 53.1511 1036.18 0.642822"
 
-export default function MarqueeAlongSvgPathDemo() {
+type DemoProps = {
+  images?: string[]
+  baseVelocity?: number
+  repeat?: number
+  showPath?: boolean
+  slowdownOnHover?: boolean
+  draggable?: boolean
+  useScrollVelocity?: boolean
+  itemWidth?: number
+}
+
+// Every prop is optional, so <MarqueeAlongSvgPathDemo /> still renders the stock example.
+export default function MarqueeAlongSvgPathDemo({
+  images = imgs,
+  baseVelocity = 4,
+  repeat = 4,
+  showPath = false,
+  slowdownOnHover = true,
+  draggable = true,
+  useScrollVelocity = true,
+  itemWidth = 56,
+}: DemoProps = {}) {
   const [container, setContainer] = useState<HTMLElement | null>(null)
 
   return (
@@ -36,24 +57,24 @@ export default function MarqueeAlongSvgPathDemo() {
         <MarqueeAlongSvgPath
           path={path}
           viewBox="0 0 1040 570"
-          baseVelocity={4}
-          showPath={false}
-          slowdownOnHover={true}
-          draggable={true}
+          baseVelocity={baseVelocity}
+          showPath={showPath}
+          slowdownOnHover={slowdownOnHover}
+          draggable={draggable}
           dragAwareDirection
           dragVelocityDecay={0.98}
           scrollAwareDirection={true}
-          useScrollVelocity={true}
+          useScrollVelocity={useScrollVelocity}
           scrollContainer={{ current: container }}
-          repeat={4}
+          repeat={repeat}
           enableRollingZIndex={true}
           dragSensitivity={0.01}
           className="absolute top-0 w-full h-full"
           responsive
           grabCursor
         >
-          {imgs.map((img, i) => (
-            <div key={i} className="w-14 h-full cursor-pointer">
+          {images.map((img, i) => (
+            <div key={i} className="h-full cursor-pointer" style={{ width: itemWidth }}>
               <img
                 src={img}
                 alt={`Example ${i}`}

@@ -38,6 +38,7 @@
 <body>
 <div id="app"></div>
 <section class="next">Most good ideas arrive<span>while you are doing something else.</span></section>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // The demo transpiles DepthFieldCardDrift.jsx in the browser so there is one
 // source of truth. Serve the repo over http, a file:// open will fail on fetch.
@@ -53,29 +54,60 @@
   )(React, React.useEffect, React.useLayoutEffect, React.useMemo, React.useRef);
 
   const h = React.createElement;
-  const ui = [
+  const ui_cards = [
     { node: h("div", { className: "ui" }, h("b", null, "4"), h("small", null, "Weekly digests"), h("div", { className: "dots" }, h("i"), h("i"), h("i"), h("i"))) },
     { node: h("div", { className: "ui" }, h("small", null, "Slides"), "Megamind Labs Field Notes 2026", h("div", { className: "thumb" })) },
     { node: h("div", { className: "ui" }, "All notes →", h("div", { className: "lines" }, h("i"), h("i", { style: { width: "80%" } }), h("i"), h("i", { style: { width: "60%" } }))) },
   ];
   // Stock photos from picsum.photos as stand-ins, plus one CC0 clip from MDN.
   const photos = Array.from({ length: 16 }, (_, i) => `https://picsum.photos/seed/depthfield${i}/400/560`);
-  const items = [];
-  photos.forEach((p, i) => {
-    items.push(p);
-    if (i % 5 === 2 && i < 15) items.push(ui[(i / 5) | 0]);
-  });
-  items.splice(7, 0, "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4");
-
-  ReactDOM.createRoot(document.getElementById("app")).render(
-    h(DepthFieldCardDrift, { items },
-      h("div", { className: "hero" },
-        h("h1", null, h("span", null, "Quiet software. Close at hand."), h("span", null, "Out of the way.")),
-        h("p", null, "Megamind Labs builds tools that notice what you are working on, keep what matters within reach, and step aside when you do not need them."),
-        h("a", { href: "#" }, "Try Megamind Labs")
+  const root = ReactDOM.createRoot(document.getElementById("app"));
+  let lastPhoto, items;
+  const render = () => {
+    const { photo, ...v } = ui.values;
+    // `items` must stay the same array between renders, so only rebuild it for a new photo.
+    if (!items || photo !== lastPhoto) {
+      lastPhoto = photo;
+      items = [];
+      // Your own photo takes every other card, so it is seen at several depths.
+      photos.forEach((p, i) => {
+        items.push(photo && i % 2 === 0 ? photo : p);
+        if (i % 5 === 2 && i < 15) items.push(ui_cards[(i / 5) | 0]);
+      });
+      items.splice(7, 0, "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4");
+    }
+    document.body.style.background = v.background;
+    root.render(
+      h(DepthFieldCardDrift, { ...v, items },
+        h("div", { className: "hero" },
+          h("h1", null, h("span", null, "Quiet software. Close at hand."), h("span", null, "Out of the way.")),
+          h("p", null, "Megamind Labs builds tools that notice what you are working on, keep what matters within reach, and step aside when you do not need them."),
+          h("a", { href: "#" }, "Try Megamind Labs")
+        )
       )
-    )
-  );
+    );
+  };
+  const ui = DemoControls.create({
+    name: "depth-field-card-drift",
+    source: "./DepthFieldCardDrift.jsx",
+    component: "DepthFieldCardDrift",
+    controls: [
+      { type: "image", key: "photo", prop: "items", label: "Use your own photo…" },
+      { type: "color", key: "background", label: "BG", value: "#F1EFE9" },
+      { type: "range", key: "cardWidth", label: "Card", min: 100, max: 360, step: 2, value: 210 },
+      { type: "range", key: "radius", label: "Radius", min: 0, max: 40, step: 1, value: 14 },
+      { type: "range", key: "tilt", label: "Tilt", min: 0, max: 60, step: 1, value: 24, format: (v) => v + "°" },
+      { type: "range", key: "perspective", label: "Lens", min: 400, max: 2400, step: 20, value: 1000 },
+      { type: "range", key: "depth", label: "Depth", min: 800, max: 6000, step: 50, value: 3200 },
+      { type: "range", key: "travel", label: "Travel", min: 0.2, max: 2, step: 0.05, value: 1.1 },
+      { type: "range", key: "focusDepth", label: "Focus", min: 0, max: 600, step: 10, value: 120 },
+      { type: "range", key: "maxBlur", label: "Blur", min: 0, max: 30, step: 1, value: 14 },
+      { type: "range", key: "clearCenter", label: "Clear", min: 0, max: 0.8, step: 0.01, value: 0.4 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1, value: 7 },
+    ],
+    onChange: () => render(),
+  });
+  render();
   // demo.html#p=0.4 opens partway through the scroll, for previews.
   const m = location.hash.match(/p=([\d.]+)/);
   if (m) setTimeout(() => {

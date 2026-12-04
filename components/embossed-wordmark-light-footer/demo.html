@@ -16,6 +16,7 @@
 <body>
 <div class="page">PAGE CONTENT ABOVE THE FOOTER</div>
 <div id="root"></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // Transpiles the component in the browser so there is one source of truth.
 // Serve this folder over http; a file:// open will fail on fetch.
@@ -28,7 +29,34 @@
   const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const prelude = "const { useState, useEffect, useRef, useId, useMemo, useCallback } = React;\n";
   const Footer = new Function("React", prelude + code + "; return EmbossedWordmarkLightFooter;")(React);
-  ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Footer));
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  const render = () => {
+    const { lines, ...v } = ui.values;
+    root.render(React.createElement(Footer, { ...v, lines: lines.toLowerCase().split(/[\s/]+/).filter(Boolean) }));
+  };
+  const ui = DemoControls.create({
+    name: "embossed-wordmark-light-footer",
+    source: "./EmbossedWordmarkLightFooter.jsx",
+    component: "EmbossedWordmarkLightFooter",
+    controls: [
+      { type: "text", key: "lines", label: "Lines", value: "mega mind labs" },
+      { type: "text", key: "legal", label: "Legal", value: "© Megamind Labs 2026" },
+      { type: "color", key: "plate", label: "Plate", value: "#BCBEC1" },
+      { type: "color", key: "face", label: "Face", value: "#A4A7A9" },
+      { type: "color", key: "core", label: "Glow core", value: "#EFF1F1" },
+      { type: "color", key: "mid", label: "Glow mid", value: "#D4F2F3" },
+      { type: "color", key: "rim", label: "Glow rim", value: "#9FB0E8" },
+      { type: "color", key: "text", label: "Text", value: "#6C6F74" },
+      { type: "range", key: "radius", label: "Light", min: 0.2, max: 2, step: 0.05, value: 0.85 },
+      { type: "range", key: "fade", label: "Fade", min: 0, max: 2, step: 0.05, value: 0.6 },
+      { type: "range", key: "wordmarkWidth", label: "Width", min: 30, max: 100, step: 1, value: 72 },
+      { type: "range", key: "leading", label: "Leading", min: 150, max: 280, step: 1, value: 205 },
+      { type: "range", key: "tracking", label: "Tracking", min: 0, max: 60, step: 1, value: 16 },
+      { type: "toggle", key: "justify", label: "Justify lines", value: false },
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>

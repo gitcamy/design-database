@@ -15,16 +15,14 @@
   .page { min-height: 100vh; display: grid; place-items: center; gap: 16px; padding: 24px; box-sizing: border-box; }
   .stage { width: min(600px, 100%, 78vh); }
   .card { border-radius: 0 0 0 56px; }
-  .controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .controls button, .controls input {
-    font: inherit; padding: 6px 10px; border: 1px solid #c9c9c6; background: #fafaf8; border-radius: 6px; color: inherit; }
-  .controls button[aria-pressed=true] { background: #1b1b19; color: #fafaf8; border-color: #1b1b19; }
+  .logo { position: absolute; inset: 14%; background: #fff; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
   .word { position: absolute; left: 8%; bottom: 6%; margin: 0; font: 900 clamp(40px, 13vw, 96px)/1 "Archivo Black", sans-serif; letter-spacing: -0.03em; }
   .dot { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: #fff; pointer-events: none; }
 </style>
 </head>
 <body>
 <div id="root"></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // Transpiles the component in the browser so there is one source of truth.
 // Serve this folder over http; a file:// open will fail on fetch.
@@ -34,33 +32,46 @@
   const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const Card = new Function("React", "const { useEffect, useRef } = React;\n" + code + "; return NegativeMarkGrainGradient;")(React);
   const h = React.createElement;
-  const { useState } = React;
+  const names = ["base", "red", "warm", "light", "mist", "cyan", "blue", "deep"];
+  const hex = { base: "#00032B", red: "#E21C0C", warm: "#F0922E", light: "#FFFFFF", mist: "#C9BBBF", cyan: "#52C4EA", blue: "#3462B3", deep: "#14078A" };
 
-  function Demo() {
-    const [mode, setMode] = useState("mark");
-    const [text, setText] = useState("Megamind");
-    const [pos, setPos] = useState(null);
-
+  function Demo({ v }) {
+    const [pos, setPos] = React.useState(null);
     // Whatever goes inside the card is drawn white and gets inverted.
     let inside = null; // null = the built-in mark
-    if (mode === "text") inside = h("p", { className: "word" }, text);
-    if (mode === "cursor") inside = pos && h("div", { className: "dot", style: { left: pos[0], top: pos[1] } });
-
-    const btn = (m, label) => h("button", { "aria-pressed": mode === m, onClick: () => setMode(m) }, label);
+    if (v.overlay === "text") inside = h("p", { className: "word" }, v.text);
+    if (v.overlay === "cursor") inside = pos && h("div", { className: "dot", style: { left: pos[0], top: pos[1] } });
+    // An uploaded logo is used as a mask, so any image with transparency shows as a white shape.
+    if (v.logo) inside = h("div", { className: "logo", style: { WebkitMaskImage: `url(${v.logo})`, maskImage: `url(${v.logo})` } });
+    const colors = Object.fromEntries(names.map((k) => [k, v[k]]));
     return h("div", { className: "page" },
       h("div", {
           className: "stage",
           onPointerMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); setPos([e.clientX - r.left, e.clientY - r.top]); },
           onPointerLeave: () => setPos(null),
-          style: { cursor: mode === "cursor" ? "none" : undefined },
+          style: { cursor: v.overlay === "cursor" && !v.logo ? "none" : undefined },
         },
-        h(Card, { className: "card" }, inside)),
-      h("div", { className: "controls" },
-        btn("mark", "Mark"), btn("text", "Text"), btn("cursor", "Cursor"),
-        mode === "text" && h("input", { value: text, onChange: (e) => setText(e.target.value) })));
+        h(Card, { className: "card", colors, scatter: v.scatter, grain: v.grain }, inside)));
   }
 
-  ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  const render = () => root.render(h(Demo, { v: { ...ui.values } }));
+  const ui = DemoControls.create({
+    name: "negative-mark-grain-gradient",
+    source: "./NegativeMarkGrainGradient.jsx",
+    usage: (v) => `<NegativeMarkGrainGradient\n  colors={${JSON.stringify(Object.fromEntries(names.map((k) => [k, v[k]])))}}\n  scatter={${v.scatter}}\n  grain={${v.grain}}\n>\n  {/* overlay: ${v.logo ? "your logo" : v.overlay === "text" ? JSON.stringify(v.text) : v.overlay} */}\n</NegativeMarkGrainGradient>`,
+    controls: [
+      { type: "select", key: "overlay", label: "On top", options: ["mark", "text", "cursor"], value: "mark" },
+      { type: "text", key: "text", label: "Text", value: "Megamind" },
+      { type: "image", key: "logo", prop: "overlay", label: "Use your own logo (PNG/SVG)…" },
+      { type: "range", key: "scatter", label: "Scatter", min: 0, max: 0.25, step: 0.005, value: 0.07 },
+      { type: "range", key: "grain", label: "Grain px", min: 1, max: 6, step: 1, value: 2 },
+      { type: "heading", label: "Gradient colours" },
+      ...names.map((k) => ({ type: "color", key: k, prop: "colors." + k, label: k[0].toUpperCase() + k.slice(1), value: hex[k] })),
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>
