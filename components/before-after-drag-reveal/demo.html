@@ -6,7 +6,7 @@
 <title>before-after-drag-reveal</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; background: #FAF7FD; }
   .sub {
@@ -23,6 +23,7 @@
 <p class="sub">Drag the line to compare the old flow with the new one</p>
 <div id="root"></div>
 <p class="readout" id="readout">X = 50%</p>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // The demo transpiles BeforeAfterReveal.jsx in the browser so there is one
 // source of truth. Serve this folder over http, a file:// open will fail on fetch.
@@ -32,22 +33,47 @@
     .replace(/^import[\s\S]*?from "react";\n/m, "")
     .replace("export default function", "function")
     .replace(/export function/g, "function");
-  const code = Babel.transform(body, { presets: ["react"] }).code;
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const BeforeAfterReveal = new Function(
     "React", "useCallback", "useEffect", "useRef", "useState",
     code + "; return BeforeAfterReveal;"
   )(React, React.useCallback, React.useEffect, React.useRef, React.useState);
 
   const params = new URLSearchParams(location.search);
-  const initial = Number(params.get("x") ?? 50);
   const readout = document.getElementById("readout");
-
-  ReactDOM.createRoot(document.getElementById("root")).render(
-    React.createElement(BeforeAfterReveal, {
-      initial,
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  const shot = (src) => src && React.createElement("img", { src, alt: "", style: { display: "block", width: "100%" } });
+  const render = () => {
+    const { before, after, ...v } = ui.values;
+    document.body.style.background = v.bg;
+    root.render(React.createElement(BeforeAfterReveal, {
+      ...v,
+      key: v.initial,
+      before: shot(before), after: shot(after),
       onChange: (x) => { readout.textContent = "X = " + Math.round(x) + "%"; },
-    })
-  );
+    }));
+  };
+  const ui = DemoControls.create({
+    name: "before-after-drag-reveal",
+    source: "./BeforeAfterReveal.jsx",
+    component: "BeforeAfterReveal",
+    controls: [
+      { type: "image", key: "before", label: "Before image…" },
+      { type: "image", key: "after", label: "After image…" },
+      { type: "text", key: "brand", label: "Brand", value: "Megamind Labs" },
+      { type: "text", key: "handleLabel", label: "Handle", value: "DRAG ME" },
+      { type: "color", key: "lineColor", label: "Line", value: "#5B6BDC" },
+      { type: "color", key: "accent", label: "Accent", value: "#6455F4" },
+      { type: "color", key: "accentTint", label: "Tint", value: "#CDC7FD" },
+      { type: "color", key: "ink", label: "Ink", value: "#333433" },
+      { type: "color", key: "bg", label: "BG", value: "#FAF7FD" },
+      { type: "range", key: "initial", label: "Start", min: 0, max: 100, step: 1, value: Number(params.get("x") ?? 50), format: (v) => v + "%" },
+      { type: "range", key: "overshoot", label: "Overshoot", min: 0, max: 80, step: 1, value: 30 },
+      { type: "range", key: "maxWidth", label: "Width", min: 480, max: 1400, step: 5, value: 915 },
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>

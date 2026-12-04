@@ -10,20 +10,11 @@
 <style>
   html, body { margin: 0; height: 100%; background: #EEEAE7; color: #24261E; font: 400 13px/1.4 "Helvetica Neue", Arial, sans-serif; }
   #app { position: fixed; inset: 0; }
-  .panel {
-    position: fixed; left: 16px; bottom: 16px; display: grid; grid-template-columns: auto 140px; gap: 6px 12px; align-items: center;
-    padding: 12px 14px; background: rgba(238, 234, 231, 0.92); border-radius: 10px; max-width: calc(100vw - 60px);
-  }
-  .panel h1 { grid-column: 1 / -1; margin: 0 0 4px; font-size: 13px; font-weight: 600; }
-  .panel input[type=range] { width: 140px; }
-  .panel button, .panel label.file { grid-column: 1 / -1; font: inherit; cursor: pointer; }
-  .panel label.file input { display: none; }
-  .panel label.file { text-decoration: underline; }
-  body.clean .panel { display: none; }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // A procedural stand-in photo (lake valley, conifers, sail), drawn on a 2D
 // canvas so the demo needs no image. Load your own photo from the panel.
@@ -80,35 +71,31 @@ function sceneDataURL(W = 1600, H = 1000) {
   const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const FalseColorStipple = new Function("React", "useEffect", "useRef", code + "; return FalseColorStipple;")(React, React.useEffect, React.useRef);
   const h = React.createElement;
-  if (location.hash.includes("clean")) document.body.classList.add("clean");
   const scene = sceneDataURL();
-
-  function Demo() {
-    const [src, setSrc] = React.useState(scene);
-    const [dither, setDither] = React.useState(0.12);
-    const [grain, setGrain] = React.useState(1);
-    const [hue, setHue] = React.useState(8);
-    const [fps, setFps] = React.useState(0);
-    const [seed, setSeed] = React.useState(1);
-    const slider = (label, value, set, min, max, step) => [
-      h("span", { key: label + "l" }, label + " " + value),
-      h("input", { key: label, type: "range", min, max, step, value, onChange: e => set(parseFloat(e.target.value)) }),
-    ];
-    return h(React.Fragment, null,
-      h(FalseColorStipple, { src, dither, grain, hueJitter: hue, grainFps: fps, seed, alt: "Lake valley rendered as a false-color stipple illustration" }),
-      h("div", { className: "panel" },
-        h("h1", null, "false-color-stipple-illustration"),
-        slider("dither", dither, setDither, 0, 0.3, 0.01),
-        slider("grain px", grain, setGrain, 1, 6, 1),
-        slider("hue jitter °", hue, setHue, 0, 30, 1),
-        slider("shimmer fps", fps, setFps, 0, 24, 1),
-        h("button", { onClick: () => setSeed(Math.floor(Math.random() * 997)) }, "Reroll grain"),
-        h("label", { className: "file" }, "Use your own photo…",
-          h("input", { type: "file", accept: "image/*", onChange: e => e.target.files[0] && setSrc(URL.createObjectURL(e.target.files[0])) })),
-      )
-    );
-  }
-  ReactDOM.createRoot(document.getElementById("app")).render(h(Demo));
+  const root = ReactDOM.createRoot(document.getElementById("app"));
+  const render = () => {
+    const v = ui.values;
+    root.render(h(FalseColorStipple, { ...v, src: v.src || scene, alt: "Lake valley rendered as a false-color stipple illustration" }));
+  };
+  const ui = DemoControls.create({
+    name: "false-color-stipple-illustration",
+    source: "./FalseColorStipple.jsx",
+    component: "FalseColorStipple",
+    controls: [
+      { type: "image", key: "src", label: "Use your own photo…" },
+      { type: "range", key: "dither", label: "Dither", min: 0, max: 0.3, step: 0.01, value: 0.12 },
+      { type: "range", key: "feather", label: "Feather", min: 0, max: 48, step: 1, value: 16 },
+      { type: "range", key: "grain", label: "Grain px", min: 1, max: 6, step: 1, value: 1 },
+      { type: "range", key: "hueJitter", label: "Hue jitter", min: 0, max: 30, step: 1, value: 8, format: (v) => v + "°" },
+      { type: "range", key: "streak", label: "Streak", min: 0, max: 20, step: 1, value: 6 },
+      { type: "range", key: "speckle", label: "Speckle", min: 0, max: 0.2, step: 0.01, value: 0.04 },
+      { type: "range", key: "grainFps", label: "Shimmer", min: 0, max: 24, step: 1, value: 0, format: (v) => v + " fps" },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 997, step: 1, value: 1 },
+      { type: "button", label: "Reroll grain", onClick: (ui) => ui.set({ seed: 1 + Math.floor(Math.random() * 996) }) },
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>

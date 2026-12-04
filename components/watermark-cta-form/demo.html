@@ -6,26 +6,15 @@
 <title>watermark-cta-form</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; background: #FFFFFF; }
   #root { padding: 56px 16px 96px; }
-  .bar {
-    position: fixed; z-index: 10; left: 50%; bottom: 18px; transform: translateX(-50%);
-    display: flex; gap: 8px; font: 11px/1 "SF Mono", ui-monospace, Menlo, monospace;
-  }
-  .bar button {
-    font: inherit; text-transform: uppercase; letter-spacing: 0.12em; padding: 9px 14px;
-    border-radius: 999px; border: 1px solid #1E1E1C22; background: #fff; color: #1E1E1C; cursor: pointer;
-  }
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="bar">
-  <button id="color">Color: cobalt</button>
-  <button id="mark">Mark: rings</button>
-</div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // The demo transpiles WatermarkCtaForm.jsx in the browser so there is one
 // source of truth. Serve this folder over http, a file:// open will fail on fetch.
@@ -35,17 +24,12 @@
     .replace(/^import[\s\S]*?from "react";\n/m, "")
     .replace("export default function", "function")
     .replace(/export function/g, "function");
-  const code = Babel.transform(body, { presets: ["react"] }).code;
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const WatermarkCtaForm = new Function("React", "useId", "useState", code + "; return WatermarkCtaForm;")(
     React, React.useId, React.useState
   );
 
-  const colors = [
-    ["cobalt", "#2667E0"],
-    ["violet", "#6455F4"],
-    ["ink", "#1E1E1C"],
-    ["forest", "#1F6B4A"],
-  ];
+  const colors = { cobalt: "#2667E0", violet: "#6455F4", ink: "#1E1E1C", forest: "#1F6B4A" };
   // A second, different mark to show the watermark is swappable.
   const star = React.createElement("svg", { viewBox: "0 0 200 200", style: { width: "100%", height: "100%" } },
     React.createElement("path", {
@@ -53,21 +37,40 @@
       d: "M100 0 C112 60 140 88 200 100 C140 112 112 140 100 200 C88 140 60 112 0 100 C60 88 88 60 100 0 Z",
     })
   );
-  const marks = [["rings", undefined], ["spark", star]];
-  let c = 0, m = 0;
-
   const root = ReactDOM.createRoot(document.getElementById("root"));
   const render = () => {
-    document.getElementById("color").textContent = "Color: " + colors[c][0];
-    document.getElementById("mark").textContent = "Mark: " + marks[m][0];
+    const { color, mark, logo, ...v } = ui.values;
     root.render(React.createElement(WatermarkCtaForm, {
-      bg: colors[c][1],
-      watermark: marks[m][1],
+      ...v,
+      // An uploaded mark is passed as an image URL; otherwise one of the two built-in marks.
+      watermark: logo || (mark === "spark" ? star : undefined),
       onSubmit: (email) => new Promise((r) => setTimeout(r, 600)),
     }));
   };
-  document.getElementById("color").onclick = () => { c = (c + 1) % colors.length; render(); };
-  document.getElementById("mark").onclick = () => { m = (m + 1) % marks.length; render(); };
+  const ui = DemoControls.create({
+    name: "watermark-cta-form",
+    source: "./WatermarkCtaForm.jsx",
+    component: "WatermarkCtaForm",
+    controls: [
+      { type: "presets", key: "color", prop: false, label: "Colour", value: "cobalt",
+        options: Object.entries(colors).map(([k, c]) => ({ value: k, swatch: [c], set: { bg: c } })) },
+      { type: "color", key: "bg", label: "Card", value: colors.cobalt },
+      { type: "color", key: "ink", label: "Ink", value: "#FFFFFF" },
+      { type: "toggle", key: "glow", label: "Corner glows", value: true },
+      { type: "select", key: "mark", prop: false, label: "Watermark", options: ["rings", "spark"], value: "rings" },
+      { type: "image", key: "logo", prop: "watermark", label: "Use your own mark…" },
+      { type: "range", key: "watermarkOpacity", label: "Opacity", min: 0, max: 0.4, step: 0.01, value: 0.06 },
+      { type: "range", key: "watermarkSize", label: "Size", min: 0.4, max: 2.5, step: 0.05, value: 1.4 },
+      { type: "range", key: "watermarkX", label: "X", min: 0, max: 100, step: 1, value: 50, format: (v) => v + "%" },
+      { type: "range", key: "watermarkY", label: "Y", min: 0, max: 120, step: 1, value: 86, format: (v) => v + "%" },
+      { type: "range", key: "radius", label: "Radius", min: 0, max: 60, step: 1, value: 24 },
+      { type: "text", key: "headline", label: "Headline", value: "Interested in trying Megamind Labs?" },
+      { type: "text", key: "cta", label: "Button text", value: "Request Info" },
+      { type: "color", key: "buttonBg", label: "Button", value: "#FFFFFF" },
+      { type: "color", key: "buttonInk", label: "Button ink", value: "#242424" },
+    ],
+    onChange: () => render(),
+  });
   render();
 })();
 </script>

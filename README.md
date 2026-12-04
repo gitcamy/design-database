@@ -92,6 +92,11 @@ components without walking the folders.
 
 - One folder per component: `components/<name>/`.
 - Include a `demo.html` that runs without a build step where practical.
+- Every demo uses the shared chrome in [`components/_shared/demo-controls.js`](components/_shared/demo-controls.js):
+  a collapsible settings panel bottom left (sliders, colours, text, image uploads), and
+  Copy prompt, Copy source and Export (MP4 or GIF) bottom right. Describe the component's
+  editable props as a `controls` list and call `DemoControls.create(...)`; the copied prompt
+  and source carry whatever is set in the panel. `demo.html?ui=0` hides it.
 - Document every exposed prop in the component's README.
 - Add every component to `index.json` and to the preview grid above. `index.json`
   is the machine-readable catalogue — name, aliases, tagline, prompt, tags, stack,
