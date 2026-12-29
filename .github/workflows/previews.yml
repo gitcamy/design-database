@@ -1,7 +1,7 @@
 name: Previews
 
-# Captures docs/previews/<name>.png for any component in index.json that has a demo but no preview,
-# then commits it so the gallery (index.html) and README pick it up on the next Pages build.
+# Records docs/previews/<name>.mp4 and .png, and draws docs/share/<slug>.jpg, for any component in
+# index.json that is missing them. Commits the result, then redeploys the site.
 on:
   push:
     branches: [main]
@@ -14,7 +14,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
+  actions: write
 
 concurrency:
   group: previews
@@ -27,22 +27,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node scripts/capture-previews.mjs $COMPONENTS
         env:
           COMPONENTS: ${{ github.event.inputs.components }}
+      - run: node scripts/share-images.mjs ${{ github.event.inputs.components && '--all' || '' }}
       - name: Commit new previews
         run: |
-          git add docs/previews
+          git add docs/previews docs/share
           if git diff --cached --quiet; then echo "No preview changes."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update component previews"
           git push
-          # Pushes made with GITHUB_TOKEN don't trigger a Pages build on their own.
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          # Pushes made with GITHUB_TOKEN don't start other workflows, so start the deploy here.
+          gh workflow run deploy.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}

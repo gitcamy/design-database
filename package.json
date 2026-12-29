@@ -1,11 +1,25 @@
 {
-  "name": "source-mtrl",
+  "name": "source-material",
   "private": true,
   "type": "module",
   "scripts": {
-    "previews": "node scripts/capture-previews.mjs"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "previews": "node scripts/capture-previews.mjs",
+    "share": "node scripts/share-images.mjs"
   },
   "devDependencies": {
-    "playwright": "1.48.2"
+    "playwright": "1.48.2",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "astro": "^7.5.4",
+    "marked": "^18.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

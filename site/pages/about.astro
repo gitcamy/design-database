@@ -1,0 +1,34 @@
+---
+import Page from "../layouts/Page.astro";
+import { components, REPO, url } from "../lib/library";
+---
+<Page title="About" current="about" description="Who makes Source Material, and how a reference becomes a component you can use.">
+  <article class="wrap about">
+    <h1>Good interfaces, taken apart and rebuilt for you to use.</h1>
+    <div class="body prose">
+      <section>
+        <h2>What this is</h2>
+        <p>Source Material is a small collection of web components, {components.length} so far. Every one runs live on its page, so what you see is what you get. Copy the prompt to build your own version, or copy the source and use it as it is.</p>
+      </section>
+      <section>
+        <h2>From reference to rebuild</h2>
+        <ol>
+          <li><strong>Find it.</strong> Most components start with a screen recording or a screenshot of an interaction worth studying.</li>
+          <li><strong>Take it apart.</strong> The mechanic, timing, proportions and palette are measured from the reference.</li>
+          <li><strong>Rebuild it.</strong> The component is written from scratch, with props for the content and colors you will want to change.</li>
+          <li><strong>Write it down.</strong> Each one gets a prompt, a list of props and notes on how the effect works.</li>
+        </ol>
+        <p>Brand names, copy and images from a reference are never carried over.</p>
+      </section>
+      <section>
+        <h2>Who makes it</h2>
+        <p>Source Material is made by Cameron Gordon at <a href="https://megamindlabs.ai">Megamind Labs</a>.</p>
+        <p><a href={url("components/path-marquee/")}>Path Marquee</a> is by Daniel Petho, from <a href="https://github.com/danielpetho/fancy">Fancy Components</a>, and is included under its MIT license.</p>
+      </section>
+      <section>
+        <h2>Using it</h2>
+        <p>Everything here is free under the <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>, including for client and commercial work. AI tools can read the whole collection from <a href={url("index.json")}>index.json</a>.</p>
+      </section>
+    </div>
+  </article>
+</Page>

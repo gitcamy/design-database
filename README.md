@@ -1,4 +1,4 @@
-<h1 align="center">Source MTRL</h1>
+<h1 align="center">Source Material</h1>
 
 <p align="center">
   Source material for interfaces that move.<br>
@@ -25,44 +25,44 @@ cast-iron medallion that tilts on a damped spring, and more. Every component shi
 - **A `demo.html`** that runs with no build step
 - **A README** listing every prop, plus the techniques that make it work
 
-Click any preview to open its live demo.
+Click any preview to open its page, with a live demo, the prompt and the source.
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="components/ascii-interactive-logo/">ascii-interactive-logo</a></b> · <a href="https://gitcamy.github.io/design-database/components/ascii-interactive-logo/demo.html">demo</a><br><sub>Footer that renders a wordmark as an ASCII glyph grid with a cursor-reactive point light. React + canvas.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/marquee-along-svg-path/demo.html"><img src="docs/previews/marquee-along-svg-path.png" alt="marquee-along-svg-path preview"></a><br><b><a href="components/marquee-along-svg-path/">marquee-along-svg-path</a></b><br><sub>Marquee that moves items along any SVG path, with drag, hover slowdown, and scroll coupling. React + TypeScript + Tailwind + motion.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/ascii-wordmark/"><img src="docs/previews/ascii-interactive-logo.png" alt="ASCII Wordmark preview"></a><br><sub>MTRL 01</sub><br><b><a href="https://gitcamy.github.io/design-database/components/ascii-wordmark/">ASCII Wordmark</a></b> · <a href="components/ascii-interactive-logo/">code</a><br><sub>ASCII wordmark footer lit by the cursor.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/path-marquee/"><img src="docs/previews/marquee-along-svg-path.png" alt="Path Marquee preview"></a><br><sub>MTRL 02</sub><br><b><a href="https://gitcamy.github.io/design-database/components/path-marquee/">Path Marquee</a></b> · <a href="components/marquee-along-svg-path/">code</a><br><sub>Marquee that travels along any SVG path.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/mosaic-hero-open/demo.html"><img src="docs/previews/mosaic-hero-open.png" alt="mosaic-hero-open preview"></a><br><b><a href="components/mosaic-hero-open/">mosaic-hero-open</a></b><br><sub>Hero that opens by expanding a pill to full bleed, with a screen-space tile mosaic that resolves as it grows. React + canvas.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/before-after-drag-reveal/demo.html"><img src="docs/previews/before-after-drag-reveal.png" alt="before-after-drag-reveal preview"></a><br><b><a href="components/before-after-drag-reveal/">before-after-drag-reveal</a></b><br><sub>Before/after comparison with a draggable divider that clips one layout over an identical one, cutting cards mid-way. React, no dependencies.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/mosaic-open/"><img src="docs/previews/mosaic-hero-open.png" alt="Mosaic Open preview"></a><br><sub>MTRL 03</sub><br><b><a href="https://gitcamy.github.io/design-database/components/mosaic-open/">Mosaic Open</a></b> · <a href="components/mosaic-hero-open/">code</a><br><sub>Hero that opens from a pill through a tile mosaic.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/before-and-after/"><img src="docs/previews/before-after-drag-reveal.png" alt="Before and After preview"></a><br><sub>MTRL 04</sub><br><b><a href="https://gitcamy.github.io/design-database/components/before-and-after/">Before and After</a></b> · <a href="components/before-after-drag-reveal/">code</a><br><sub>Before/after comparison with a draggable divider.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/transparent-to-solid-nav/demo.html"><img src="docs/previews/transparent-to-solid-nav.png" alt="transparent-to-solid-nav preview"></a><br><b><a href="components/transparent-to-solid-nav/">transparent-to-solid-nav</a></b><br><sub>Fixed nav that is transparent over the hero and switches to a solid white or colored bar on scroll. React, no dependencies.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/watermark-cta-form/demo.html"><img src="docs/previews/watermark-cta-form.png" alt="watermark-cta-form preview"></a><br><b><a href="components/watermark-cta-form/">watermark-cta-form</a></b><br><sub>CTA card with an inline email form, color-mixed corner glows, and a cropped low-opacity logo watermark. Color and mark are props. React, no dependencies.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/clear-to-solid/"><img src="docs/previews/transparent-to-solid-nav.png" alt="Clear to Solid preview"></a><br><sub>MTRL 05</sub><br><b><a href="https://gitcamy.github.io/design-database/components/clear-to-solid/">Clear to Solid</a></b> · <a href="components/transparent-to-solid-nav/">code</a><br><sub>Nav that turns from transparent to solid on scroll.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/watermark-form/"><img src="docs/previews/watermark-cta-form.png" alt="Watermark Form preview"></a><br><sub>MTRL 06</sub><br><b><a href="https://gitcamy.github.io/design-database/components/watermark-form/">Watermark Form</a></b> · <a href="components/watermark-cta-form/">code</a><br><sub>CTA card with an email form and a logo watermark.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/iridescent-cobalt-3d/demo.html"><img src="docs/previews/iridescent-cobalt-3d.png" alt="iridescent-cobalt-3d preview"></a><br><b><a href="components/iridescent-cobalt-3d/">iridescent-cobalt-3d</a></b><br><sub>Material for any 3D object: glossy cobalt plastic with a banded thin-film iridescent coat. Three.js module and demo, plus image-model and Blender prompts.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/lens-part-cta-reveal/demo.html"><img src="docs/previews/lens-part-cta-reveal.png" alt="lens-part-cta-reveal preview"></a><br><b><a href="components/lens-part-cta-reveal/">lens-part-cta-reveal</a></b><br><sub>Closing CTA revealed on scroll by two soft-lit ellipses that part like an opening lens, clipping and brightening the headline between them. React, no dependencies.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/iridescent-cobalt/"><img src="docs/previews/iridescent-cobalt-3d.png" alt="Iridescent Cobalt preview"></a><br><sub>MTRL 07</sub><br><b><a href="https://gitcamy.github.io/design-database/components/iridescent-cobalt/">Iridescent Cobalt</a></b> · <a href="components/iridescent-cobalt-3d/">code</a><br><sub>Glossy cobalt material with an iridescent coat.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/lens-part/"><img src="docs/previews/lens-part-cta-reveal.png" alt="Lens Part preview"></a><br><sub>MTRL 08</sub><br><b><a href="https://gitcamy.github.io/design-database/components/lens-part/">Lens Part</a></b> · <a href="components/lens-part-cta-reveal/">code</a><br><sub>CTA revealed by two ellipses parting like a lens.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/cast-iron-medallion-tilt/demo.html"><img src="docs/previews/cast-iron-medallion-tilt.png" alt="cast-iron-medallion-tilt preview"></a><br><b><a href="components/cast-iron-medallion-tilt/">cast-iron-medallion-tilt</a></b><br><sub>3D ring-and-mark medallion in dark sandblasted cast iron that tilts toward the pointer on a critically damped spring. Three.js module and demo, plus image, video and code prompts.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/negative-space-mark-footer/demo.html"><img src="docs/previews/negative-space-mark-footer.png" alt="negative-space-mark-footer preview"></a><br><b><a href="components/negative-space-mark-footer/">negative-space-mark-footer</a></b><br><sub>Two-colour footer band with an oversized monogram whose gutters form a star in negative space. React + SVG.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/cast-iron/"><img src="docs/previews/cast-iron-medallion-tilt.png" alt="Cast Iron preview"></a><br><sub>MTRL 09</sub><br><b><a href="https://gitcamy.github.io/design-database/components/cast-iron/">Cast Iron</a></b> · <a href="components/cast-iron-medallion-tilt/">code</a><br><sub>Cast-iron 3D medallion that tilts toward the pointer.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/negative-space/"><img src="docs/previews/negative-space-mark-footer.png" alt="Negative Space preview"></a><br><sub>MTRL 10</sub><br><b><a href="https://gitcamy.github.io/design-database/components/negative-space/">Negative Space</a></b> · <a href="components/negative-space-mark-footer/">code</a><br><sub>Footer monogram with a star in its negative space.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/infinite-media-corridor/demo.html"><img src="docs/previews/infinite-media-corridor.png" alt="infinite-media-corridor preview"></a><br><b><a href="components/infinite-media-corridor/">infinite-media-corridor</a></b><br><sub>Endless image and video carousel that streams out of a centre strip onto two curved walls. React, no dependencies.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/embossed-wordmark-light-footer/demo.html"><img src="docs/previews/embossed-wordmark-light-footer.png" alt="embossed-wordmark-light-footer preview"></a><br><b><a href="components/embossed-wordmark-light-footer/">embossed-wordmark-light-footer</a></b><br><sub>Footer with a stacked wordmark pressed into a grained plate, lit by a cursor glow that is masked to the letter faces. React + SVG.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/media-corridor/"><img src="docs/previews/infinite-media-corridor.png" alt="Media Corridor preview"></a><br><sub>MTRL 11</sub><br><b><a href="https://gitcamy.github.io/design-database/components/media-corridor/">Media Corridor</a></b> · <a href="components/infinite-media-corridor/">code</a><br><sub>Endless media carousel on two curved walls.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/embossed-light/"><img src="docs/previews/embossed-wordmark-light-footer.png" alt="Embossed Light preview"></a><br><sub>MTRL 12</sub><br><b><a href="https://gitcamy.github.io/design-database/components/embossed-light/">Embossed Light</a></b> · <a href="components/embossed-wordmark-light-footer/">code</a><br><sub>Embossed wordmark footer lit by a cursor glow.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/depth-field-card-drift/demo.html"><img src="docs/previews/depth-field-card-drift.png" alt="depth-field-card-drift preview"></a><br><b><a href="components/depth-field-card-drift/">depth-field-card-drift</a></b><br><sub>Photo and UI cards floating in 3D depth behind a hero, receding on scroll through a shallow depth of field. React, no dependencies.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/false-color-stipple-illustration/demo.html"><img src="docs/previews/false-color-stipple-illustration.png" alt="false-color-stipple-illustration preview"></a><br><b><a href="components/false-color-stipple-illustration/">false-color-stipple-illustration</a></b><br><sub>Illustration treatment that turns any photo into flat neon false-color tones shaded by single-pixel grain, with frayed edges. React + WebGL, plus an image-model prompt.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/depth-drift/"><img src="docs/previews/depth-field-card-drift.png" alt="Depth Drift preview"></a><br><sub>MTRL 13</sub><br><b><a href="https://gitcamy.github.io/design-database/components/depth-drift/">Depth Drift</a></b> · <a href="components/depth-field-card-drift/">code</a><br><sub>Cards drifting in 3D depth behind a hero.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/false-color/"><img src="docs/previews/false-color-stipple-illustration.png" alt="False Color preview"></a><br><sub>MTRL 14</sub><br><b><a href="https://gitcamy.github.io/design-database/components/false-color/">False Color</a></b> · <a href="components/false-color-stipple-illustration/">code</a><br><sub>Turns any photo into grainy neon false color.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="components/ascii-model-hover-cards/">ascii-model-hover-cards</a></b> · <a href="https://gitcamy.github.io/design-database/components/ascii-model-hover-cards/demo.html">demo</a><br><sub>Cards with 3D objects rendered live as tinted ASCII that start turning on hover, while the bracketed CTA fills. React + Three.js.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/sand-scatter-wordmark/demo.html"><img src="docs/previews/sand-scatter-wordmark.png" alt="sand-scatter-wordmark preview"></a><br><b><a href="components/sand-scatter-wordmark/">sand-scatter-wordmark</a></b><br><sub>Wordmark built from gold sand grains that the cursor blows into a haze and a spring pulls back, with a raked-sand intro. React + canvas.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/ascii-objects/"><img src="docs/previews/ascii-model-hover-cards.png" alt="ASCII Objects preview"></a><br><sub>MTRL 15</sub><br><b><a href="https://gitcamy.github.io/design-database/components/ascii-objects/">ASCII Objects</a></b> · <a href="components/ascii-model-hover-cards/">code</a><br><sub>Cards with 3D objects rendered as live ASCII.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/sand-scatter/"><img src="docs/previews/sand-scatter-wordmark.png" alt="Sand Scatter preview"></a><br><sub>MTRL 16</sub><br><b><a href="https://gitcamy.github.io/design-database/components/sand-scatter/">Sand Scatter</a></b> · <a href="components/sand-scatter-wordmark/">code</a><br><sub>Sand-grain wordmark the cursor blows apart.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="components/negative-mark-grain-gradient/">negative-mark-grain-gradient</a></b> · <a href="https://gitcamy.github.io/design-database/components/negative-mark-grain-gradient/demo.html">demo</a><br><sub>Spray-paint pixel gradient where anything on top, such as a logo, a word or the cursor, shows as the negative of the colours beneath it. React + canvas.</sub></td>
-<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/flow-line-field/demo.html"><img src="docs/previews/flow-line-field.png" alt="flow-line-field preview"></a><br><b><a href="components/flow-line-field/">flow-line-field</a></b><br><sub>Two-colour background of rippling parallel lines that pinch and fold into bright seams. One detail control from calm and sparse to dense and overlapping. React + canvas.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/spray-gradient/"><img src="docs/previews/negative-mark-grain-gradient.png" alt="Spray Gradient preview"></a><br><sub>MTRL 17</sub><br><b><a href="https://gitcamy.github.io/design-database/components/spray-gradient/">Spray Gradient</a></b> · <a href="components/negative-mark-grain-gradient/">code</a><br><sub>Spray-paint gradient that inverts under a mark.</sub></td>
+<td width="50%" valign="top"><a href="https://gitcamy.github.io/design-database/components/flow-lines/"><img src="docs/previews/flow-line-field.png" alt="Flow Lines preview"></a><br><sub>MTRL 18</sub><br><b><a href="https://gitcamy.github.io/design-database/components/flow-lines/">Flow Lines</a></b> · <a href="components/flow-line-field/">code</a><br><sub>Background of rippling parallel lines.</sub></td>
 </tr>
 </table>
 
@@ -88,32 +88,71 @@ never carried over. Each README says what came from the reference and what didn'
 dependencies, file destinations, techniques), so tools and AI agents can search and install
 components without walking the folders.
 
-## Conventions
+## Running the site
 
-- One folder per component: `components/<name>/`.
-- Include a `demo.html` that runs without a build step where practical.
-- Every demo uses the shared chrome in [`components/_shared/demo-controls.js`](components/_shared/demo-controls.js):
-  a collapsible settings panel bottom left (sliders, colours, text, image uploads), and
-  Copy prompt, Copy source and Export (MP4 or GIF) bottom right. Describe the component's
-  editable props as a `controls` list and call `DemoControls.create(...)`; the copied prompt
-  and source carry whatever is set in the panel. `demo.html?ui=0` hides it.
-- Document every exposed prop in the component's README.
-- Add every component to `index.json` and to the preview grid above. `index.json`
-  is the machine-readable catalogue — name, aliases, tagline, prompt, tags, stack,
-  dependencies, file destinations, and the techniques worth reusing. Tools
-  read it instead of walking the folders, so a component missing from it is
-  effectively invisible.
-- The gallery card shows the entry's `tagline` (one short sentence) and its **Copy prompt**
-  button copies the entry's `prompt`, so keep `prompt` in step with the README's
-  "Reusable prompt" section.
-- Previews (`docs/previews/<name>.png`, 1280×800) are captured from each demo by the
-  Previews workflow when a component lands on `main`. To make one locally: `npm i && npm run previews`.
+The gallery is a static [Astro](https://astro.build) site in `site/`. It reads `index.json` and each
+component's README, and builds one page per component. The components themselves need no build step.
+
+```bash
+npm install
+npm run dev        # http://localhost:4321/design-database/
+npm run build      # writes dist/
+```
+
+### Hosting
+
+**Cloudflare** serves the site at the root of its address, using [`wrangler.jsonc`](wrangler.jsonc).
+In the Cloudflare dashboard, go to Workers & Pages, create an application from this GitHub repository
+and use these settings:
+
+| Setting | Value |
+|---|---|
+| Project name | `source-material` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Cloudflare then rebuilds the site on every push to `main`. The address is set in
+[`astro.config.mjs`](astro.config.mjs); change it there for a custom domain.
+
+**GitHub Pages** publishes the same site through the Deploy workflow. Once the Cloudflare site is
+live, set the repository variable `SITE_URL` to its address and run the Deploy workflow again: GitHub
+Pages then only redirects old links to the new site.
+
+## Adding a component
+
+1. Create `components/<name>/` with the source, a `demo.html` that runs without a build step where
+   practical, and a README with **Usage**, **Props** (or **API**), **How it works** and
+   **Reusable prompt** sections. The component page shows the first three.
+2. Add an entry to `index.json`. `name` is the permanent ID and matches the folder. `number` is the
+   MTRL number and never changes. `title`, `slug` and `type` set the page's name, address and
+   filter. Types: `hero`, `footer`, `cta`, `navigation`, `media`, `section`, `background`, `3d`.
+   Keep `prompt` in step with the README.
+3. Describe its preview in [`scripts/preview-scenes.mjs`](scripts/preview-scenes.mjs), then run
+   `npm run previews` and `npm run share`. Previews need [ffmpeg](https://ffmpeg.org). If you skip
+   this, the Previews workflow does it on `main` with a default scene.
+4. Give the demo the shared controls in
+   [`components/_shared/demo-controls.js`](components/_shared/demo-controls.js): a collapsible
+   settings panel bottom left (sliders, colors, text, image uploads), and Copy prompt, Copy source
+   and Export (MP4 or GIF) bottom right. Describe the component's editable props as a `controls`
+   list and call `DemoControls.create(...)`; the copied prompt and source carry whatever is set in
+   the panel. `demo.html?ui=0` hides it.
+5. Add it to the preview grid above.
+
+A component is ready when:
+
+- It does one memorable thing you can describe in a sentence.
+- It works with someone else's content and colors, through props.
+- Its preview shows the effect within the first second.
+- It works on mobile and by touch.
+- It respects reduced motion.
+- Its prompt has been tested by pasting it into a fresh project.
+- Its reference is credited, and no brand, copy or imagery carried over.
 
 ## Credits
 
 [marquee-along-svg-path](components/marquee-along-svg-path/) is
 [MarqueeAlongSvgPath](https://github.com/danielpetho/fancy) from Daniel Petho's Fancy Components,
-used under its MIT license. The setup notes, no-build demo and Framer port are mine.
+used under its MIT license, with reduced-motion support added. The setup notes, no-build demo and Framer port are mine.
 
 ## License
 

@@ -110,7 +110,7 @@ background: ${v.background}`,
     { type: "range", key: "metalness", label: "Metal", min: 0, max: 1, step: 0.01, value: 0.05 },
     { type: "range", key: "clearcoat", label: "Clearcoat", min: 0, max: 1, step: 0.01, value: 0.25 },
     { type: "range", key: "envMapIntensity", label: "Studio", min: 0, max: 3, step: 0.05, value: 1 },
-    { type: "toggle", key: "spin", prop: false, label: "Rock the objects", value: true },
+    { type: "toggle", key: "spin", prop: false, label: "Rock the objects", value: !matchMedia("(prefers-reduced-motion: reduce)").matches },
   ],
   onChange: () => apply(),
 });

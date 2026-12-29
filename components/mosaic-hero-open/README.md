@@ -106,6 +106,8 @@ cell size.
    second up to `zoomMax`, applied to the source rectangle rather than to
    the canvas, so the mosaic grid stays locked while the picture moves
    underneath it.
+5. `prefers-reduced-motion` starts the hero open, with no expansion, stagger
+   or zoom.
 
 ## Caveats
 
@@ -115,8 +117,7 @@ cell size.
 - `getImageData` taints on a cross-origin image without CORS headers and will
   throw. Serve the image same-origin or set `Access-Control-Allow-Origin`.
 - `autoPlay` reads the settled state immediately, which is what you want for
-  a page that has already been visited. There is no `prefers-reduced-motion`
-  handling built in; wire `autoPlay={!prefersReducedMotion}` if you need it.
+  a page that has already been visited.
 - The headline is sized with `clamp(40px, 6.6vw, 96px)`. Three or more lines
   will crowd the paragraph at short viewport heights.
 - The bottom row wraps below roughly 600px, putting the CTA under the

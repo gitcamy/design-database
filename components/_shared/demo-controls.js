@@ -28,7 +28,8 @@
 // Per control: `prop` renames the key in copied settings, `prop: false` keeps a demo-only
 // control out of them, `format` changes the readout of a range.
 // A value in the query string overrides a control's default (demo.html?detail=0.8).
-// demo.html?ui=0 hides the chrome, for screenshots.
+// demo.html?ui=0 hides the chrome, for screenshots. DemoControls.current is the demo's own
+// instance, so the preview recorder can still change settings: DemoControls.current.set({ detail: 0.8 }).
 // Export records the full-viewport canvas when the demo has one, and otherwise asks to capture
 // the tab. Force either with `capture: "tab"` or `capture: () => canvasElement`.
 (function () {
@@ -273,6 +274,7 @@
     }
 
     const api = { values, set, el: null };
+    window.DemoControls.current = api;
     const emit = (key) => config.onChange && config.onChange(values, key);
     function set(patch, key) {
       Object.assign(values, patch);

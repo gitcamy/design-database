@@ -1,0 +1,13 @@
+{
+  // Hosts the built site on Cloudflare. "name" must match the project's name in the Cloudflare dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "source-material",
+  "compatibility_date": "2026-12-29",
+  "main": "scripts/video-ranges.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/docs/previews/*.mp4"],
+    "not_found_handling": "404-page"
+  }
+}

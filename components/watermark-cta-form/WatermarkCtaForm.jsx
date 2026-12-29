@@ -15,6 +15,10 @@ const CSS = `
 .wcf-btn:hover { filter: brightness(0.96); }
 .wcf-btn:active { transform: translateY(1px); }
 .wcf-btn:focus-visible { outline: 2px solid rgba(255,255,255,0.9); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .wcf-btn { transition: none; }
+  .wcf-btn:active { transform: none; }
+}
 @media (max-width: 640px) {
   .wcf-form { flex-direction: column; }
   .wcf-form > input, .wcf-form > button { flex: none !important; width: 100% !important; }

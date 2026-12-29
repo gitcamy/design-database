@@ -1,0 +1,19 @@
+---
+import { Image } from "astro:assets";
+import { type Component, code, pageOf, posterOf, typeName, url } from "../lib/library";
+interface Props { c: Component; eager?: boolean; heading?: "h2" | "h3" }
+const { c, eager = false, heading: H = "h2" } = Astro.props;
+---
+<li class="card" data-type={c.type} data-number={c.number} data-added={c.added}>
+  <div class="frame">
+  <div class="shot">
+    <Image src={posterOf(c)} alt="" widths={[480, 960]} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 420px"
+      loading={eager ? "eager" : "lazy"} />
+    <video src={url(c.preview.video)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  </div>
+  <button class="btn small" type="button" data-copy="prompt" data-name={c.name} aria-label={`Copy the ${c.title} prompt`}>Copy prompt</button>
+  </div>
+  <p class="meta"><span>{code(c.number)} <b class="new" hidden>New</b></span><span>{typeName(c)}</span></p>
+  <H class="name"><a href={pageOf(c)}>{c.title}</a></H>
+  <p class="line">{c.tagline}</p>
+</li>
