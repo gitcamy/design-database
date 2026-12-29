@@ -6,7 +6,7 @@
 <title>negative-space-mark-footer</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; background: #fff; }
   .page { min-height: 40vh; display: grid; place-items: center;
@@ -16,6 +16,7 @@
 <body>
 <div class="page">PAGE CONTENT ABOVE THE FOOTER</div>
 <div id="root"></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // Transpiles the component in the browser so there is one source of truth.
 // Serve this folder over http; a file:// open will fail on fetch.
@@ -24,11 +25,31 @@
   const body = src
     .replace(/^import[\s\S]*?from "react";\n/m, "")
     .replace("export default function", "function");
-  const code = Babel.transform(body, { presets: ["react"] }).code;
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   // Hooks come from the stripped import, so bind them from React first.
   const prelude = "const { useState, useEffect, useRef, useMemo, useCallback } = React;\n";
   const Footer = new Function("React", prelude + code + "; return NegativeSpaceMarkFooter;")(React);
-  ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Footer));
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  const render = () => root.render(React.createElement(Footer, ui.values));
+  const ui = DemoControls.create({
+    name: "negative-space-mark-footer",
+    source: "./NegativeSpaceMarkFooter.jsx",
+    component: "NegativeSpaceMarkFooter",
+    controls: [
+      { type: "text", key: "brand", label: "Brand", value: "Megamind Labs" },
+      { type: "text", key: "tagline", label: "Tagline", value: "Make it obvious." },
+      { type: "color", key: "ground", label: "Ground", value: "#A44604" },
+      { type: "color", key: "ink", label: "Ink", value: "#FDFBD2" },
+      { type: "range", key: "markWidth", label: "Mark", min: 15, max: 60, step: 1, value: 34 },
+      { type: "range", key: "bandAspect", label: "Band", min: 1.2, max: 3.5, step: 0.01, value: 2.03 },
+      { type: "range", key: "axis", label: "Axis", min: 20, max: 60, step: 1, value: 39 },
+      { type: "range", key: "flank", label: "Flank", min: 10, max: 50, step: 1, value: 31 },
+      { type: "range", key: "margin", label: "Margin", min: 0, max: 12, step: 0.5, value: 5.5 },
+      { type: "range", key: "disc", label: "Disc", min: 0, max: 8, step: 0.1, value: 3 },
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>

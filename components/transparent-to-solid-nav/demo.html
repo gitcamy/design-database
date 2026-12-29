@@ -6,7 +6,7 @@
 <title>transparent-to-solid-nav</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; background: #FCFAF6; font: 400 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; color: #1E1E1C; }
   /* Procedural stand-in for a photographic hero: bright sky left, dark warm subject right. */
@@ -22,15 +22,6 @@
   }
   .content { max-width: 720px; margin: 0 auto; padding: 96px 20px 160vh; }
   .content p { margin: 0 0 20px; color: #4A4A48; }
-  .bar {
-    position: fixed; z-index: 60; left: 50%; bottom: 18px; transform: translateX(-50%);
-    display: flex; gap: 8px; font: 11px/1 "SF Mono", ui-monospace, Menlo, monospace;
-  }
-  .bar button {
-    font: inherit; text-transform: uppercase; letter-spacing: 0.12em; padding: 9px 14px;
-    border-radius: 999px; border: 1px solid #1E1E1C22; background: #fff; color: #1E1E1C; cursor: pointer;
-  }
-  @media (max-width: 767px) { .hero h1 { left: 20px; } }
 </style>
 </head>
 <body>
@@ -40,7 +31,7 @@
   <p>Scroll a few pixels and the bar switches to solid. Scroll back to the very top and it clears again.</p>
   <p>Placeholder copy. The nav's height, layout and CTA never change; only its background opacity and ink color do.</p>
 </section>
-<div class="bar"><button id="theme">Solid: white</button></div>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // The demo transpiles ScrollNav.jsx in the browser so there is one source of
 // truth. Serve this folder over http, a file:// open will fail on fetch.
@@ -49,24 +40,42 @@
   const body = src
     .replace(/^import[\s\S]*?from "react";\n/m, "")
     .replace("export default function", "function");
-  const code = Babel.transform(body, { presets: ["react"] }).code;
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const ScrollNav = new Function("React", "useEffect", "useState", code + "; return ScrollNav;")(
     React, React.useEffect, React.useState
   );
 
-  const themes = [
-    { name: "white", solidBg: "#FFFFFF", scrolledInk: "#1E1E1C" },
-    { name: "ink", solidBg: "#1E1E1C", scrolledInk: "#FFFFFF" },
-    { name: "violet", solidBg: "#6455F4", scrolledInk: "#FFFFFF" },
-  ];
-  let t = 0;
+  const themes = {
+    white: { solidBg: "#FFFFFF", scrolledInk: "#1E1E1C" },
+    ink: { solidBg: "#1E1E1C", scrolledInk: "#FFFFFF" },
+    violet: { solidBg: "#6455F4", scrolledInk: "#FFFFFF" },
+  };
   const root = ReactDOM.createRoot(document.getElementById("nav"));
   const render = () => {
-    const { name, ...props } = themes[t];
-    document.getElementById("theme").textContent = "Solid: " + name;
-    root.render(React.createElement(ScrollNav, props));
+    const { theme, ...v } = ui.values;
+    root.render(React.createElement(ScrollNav, v));
   };
-  document.getElementById("theme").onclick = () => { t = (t + 1) % themes.length; render(); };
+  const ui = DemoControls.create({
+    name: "transparent-to-solid-nav",
+    source: "./ScrollNav.jsx",
+    component: "ScrollNav",
+    controls: [
+      { type: "presets", key: "theme", prop: false, label: "Solid bar", value: "white",
+        options: Object.entries(themes).map(([k, t]) => ({ value: k, swatch: [t.solidBg, t.scrolledInk], set: t })) },
+      { type: "color", key: "solidBg", label: "Solid BG", value: "#FFFFFF" },
+      { type: "color", key: "scrolledInk", label: "Solid ink", value: "#1E1E1C" },
+      { type: "color", key: "topInk", label: "Top ink", value: "#FFFFFF" },
+      { type: "color", key: "ctaBg", label: "Button", value: "#D5F88A" },
+      { type: "color", key: "ctaInk", label: "Button ink", value: "#1E1E1C" },
+      { type: "text", key: "brand", label: "Brand", value: "Megamind Labs" },
+      { type: "text", key: "cta", label: "Button text", value: "Start a project" },
+      { type: "range", key: "height", label: "Height", min: 48, max: 120, step: 1, value: 76 },
+      { type: "range", key: "padding", label: "Padding", min: 12, max: 120, step: 1, value: 60 },
+      { type: "range", key: "threshold", label: "Trigger", min: 0, max: 200, step: 1, value: 8, format: (v) => v + "px" },
+      { type: "range", key: "fade", label: "Fade", min: 0, max: 1000, step: 10, value: 250, format: (v) => v + "ms" },
+    ],
+    onChange: () => render(),
+  });
   render();
 })();
 </script>

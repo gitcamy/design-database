@@ -6,7 +6,8 @@
 <title>Source MTRL</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/gitcamy/megamind-labs-ui@main/megamind-labs-ui.css">
 </head>
-<!-- Live demo viewer: view.html?c=<component name>. Frames the demo under a bar with a way back to the gallery. -->
+<!-- Live demo viewer: view.html?c=<component name>. Frames the demo under a bar with a way back to the gallery
+     and a button that expands the demo to the full screen. Each demo brings its own controls (components/_shared). -->
 <body class="mm" style="margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--mm-paper)">
 <script>
   const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -17,10 +18,13 @@
 <header class="mm-navbar" style="flex:none;gap:var(--mm-3);padding:var(--mm-2) var(--mm-4);border-bottom:var(--mm-border)">
   <a class="mm-back" href="./" style="text-decoration:none">All components</a>
   <span class="mm-navbar-title" id="title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0"></span>
-  <a class="mm-link" id="full" href="./" style="font-size:var(--mm-text-xs);white-space:nowrap">Open without bar</a>
+  <button type="button" class="mm-btn mm-btn--secondary mm-btn--sm" id="full" style="white-space:nowrap">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 1H11v3.5M4.5 11H1V7.5M11 1 7 5M1 11l4-4"/></svg>
+    Full screen
+  </button>
 </header>
 
-<iframe id="frame" title="Live demo" style="flex:1 1 auto;min-height:0;width:100%;border:0" allow="fullscreen; autoplay"></iframe>
+<iframe id="frame" title="Live demo" style="flex:1 1 auto;min-height:0;width:100%;border:0" allow="fullscreen; autoplay; clipboard-write; display-capture"></iframe>
 
 <div class="mm-empty" id="missing" style="display:none">
   <p>That component isn't in the catalogue.</p>
@@ -43,7 +47,13 @@ fetch("index.json")
     const src = `${c.path}/${c.demo.file}`;
     document.title = `${c.name} · Source MTRL`;
     document.getElementById("title").textContent = c.name;
-    document.getElementById("full").href = src;
+    // Expand the demo itself to the full screen; where that is unavailable, open it on its own.
+    document.getElementById("full").onclick = () => {
+      const frame = document.getElementById("frame");
+      const go = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      if (!go) return void (location.href = src);
+      Promise.resolve(go.call(frame)).catch(() => { location.href = src; });
+    };
     document.getElementById("frame").src = src;
   })
   .catch(missing);

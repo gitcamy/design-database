@@ -39,7 +39,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, dev
 let failed = 0;
 for (const { c, out } of todo) {
   try {
-    await page.goto(base + `${c.path}/${c.demo.file}`, { waitUntil: "networkidle", timeout: 60000 });
+    // ?ui=0 hides the shared controls panel so previews show the component alone.
+    await page.goto(base + `${c.path}/${c.demo.file}?ui=0`, { waitUntil: "networkidle", timeout: 60000 });
     await page.mouse.move(820, 420);          // wake cursor-reactive demos
     await page.waitForTimeout(2500);          // let intro animations settle
     await page.screenshot({ path: out });

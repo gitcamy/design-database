@@ -22,27 +22,11 @@
     filter: blur(20px); pointer-events: none;
   }
   canvas { position: fixed; inset: 0; display: block; }
-  .bar {
-    position: fixed; z-index: 10; left: 50%; bottom: 18px; transform: translateX(-50%);
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center;
-    font: 11px/1 "SF Mono", ui-monospace, Menlo, monospace; width: max-content; max-width: calc(100vw - 32px);
-  }
-  .bar button, .bar label {
-    font: inherit; text-transform: uppercase; letter-spacing: 0.12em; padding: 9px 14px;
-    border-radius: 999px; border: 1px solid #1E1E1C22; background: #fff; color: #1E1E1C; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .bar input[type="color"] { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="bloom"></div>
-<div class="bar">
-  <button id="shape">Shape: star + spring</button>
-  <label>Base <input id="color" type="color" value="#243DFB" /></label>
-  <button id="film">Film: on</button>
-  <button id="spin">Spin: on</button>
-</div>
+<script src="../_shared/demo-controls.js"></script>
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -81,13 +65,12 @@ const shapes = [
   ["spring", [spring]],
   ["knot", [knot]],
 ];
-let s = 0;
 const root = new THREE.Group();
 scene.add(root);
 
 function layout() {
   root.clear();
-  const items = shapes[s][1];
+  const items = shapes.find(([name]) => name === ui.values.shape)[1];
   const wide = innerWidth / innerHeight > 1;
   items.forEach((m, i) => {
     if (items.length === 1) m.position.set(0, 0, 0);
@@ -95,8 +78,42 @@ function layout() {
     else m.position.set(0, i === 0 ? 1.5 : -1.7, 0);
     root.add(m);
   });
-  document.getElementById("shape").textContent = "Shape: " + shapes[s][0];
 }
+
+// Every control maps onto a live material property, so nothing is rebuilt.
+function apply() {
+  const v = ui.values;
+  material.color.set(v.color);
+  material.iridescence = v.iridescence;
+  material.iridescenceIOR = v.iridescenceIOR;
+  material.roughness = v.roughness;
+  material.metalness = v.metalness;
+  material.clearcoat = v.clearcoat;
+  material.envMapIntensity = v.envMapIntensity;
+  document.body.style.background = `linear-gradient(#FFFFFF 0%, #FFFFFF 35%, ${v.background} 100%)`;
+  layout();
+}
+const ui = DemoControls.create({
+  name: "iridescent-cobalt-3d",
+  source: "./iridescentCobalt.js",
+  capture: "tab", // the canvas is transparent over a CSS backdrop
+  usage: (v) => `createIridescentMaterial({ color: "${v.color}", iridescence: ${v.iridescence}, iridescenceIOR: ${v.iridescenceIOR}, roughness: ${v.roughness}, metalness: ${v.metalness}, clearcoat: ${v.clearcoat}, envMapIntensity: ${v.envMapIntensity} })
+object: ${v.shape}
+background: ${v.background}`,
+  controls: [
+    { type: "select", key: "shape", label: "Shape", options: shapes.map(([name]) => name), value: "star + spring" },
+    { type: "color", key: "color", label: "Base", value: "#243DFB" },
+    { type: "color", key: "background", label: "BG tint", value: "#CCD8FF" },
+    { type: "range", key: "iridescence", label: "Film", min: 0, max: 1, step: 0.01, value: 1 },
+    { type: "range", key: "iridescenceIOR", label: "Film IOR", min: 1, max: 2.4, step: 0.01, value: 1.8 },
+    { type: "range", key: "roughness", label: "Rough", min: 0, max: 0.6, step: 0.01, value: 0.06 },
+    { type: "range", key: "metalness", label: "Metal", min: 0, max: 1, step: 0.01, value: 0.05 },
+    { type: "range", key: "clearcoat", label: "Clearcoat", min: 0, max: 1, step: 0.01, value: 0.25 },
+    { type: "range", key: "envMapIntensity", label: "Studio", min: 0, max: 3, step: 0.05, value: 1 },
+    { type: "toggle", key: "spin", prop: false, label: "Rock the objects", value: true },
+  ],
+  onChange: () => apply(),
+});
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
@@ -114,23 +131,13 @@ controls.enableZoom = false;
 controls.enablePan = false;
 controls.enableDamping = true;
 
-let spin = true;
-document.getElementById("shape").onclick = () => { s = (s + 1) % shapes.length; layout(); };
-document.getElementById("color").oninput = (e) => material.color.set(e.target.value);
-document.getElementById("film").onclick = (e) => {
-  material.iridescence = material.iridescence ? 0 : 1;
-  e.target.textContent = "Film: " + (material.iridescence ? "on" : "off");
-};
-document.getElementById("spin").onclick = (e) => {
-  spin = !spin;
-  e.target.textContent = "Spin: " + (spin ? "on" : "off");
-};
+apply();
 
 const clock = new THREE.Clock();
 let t = 0;
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
-  if (spin) {
+  if (ui.values.spin) {
     // Slow, so the bands can be seen sliding across the bevels.
     // Rock rather than spin, so the star never goes edge-on.
     t += dt;

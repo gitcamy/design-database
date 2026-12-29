@@ -28,6 +28,7 @@
 </head>
 <body>
 <div id="root"></div>
+<script src="../_shared/demo-controls.js"></script>
 <script type="module">
   import React from "react";
   import { createRoot } from "react-dom/client";
@@ -53,7 +54,33 @@
   const component = await load("./marquee-along-svg-path.tsx", { "@/lib/utils": utils });
   const demo = await load("./demo.tsx", { "@/components/ui/marquee-along-svg-path": component });
   const { default: Demo } = await import(demo);
-  createRoot(document.getElementById("root")).render(React.createElement(Demo));
+
+  const root = createRoot(document.getElementById("root"));
+  let lastPhoto, images;
+  const render = () => {
+    const { photo, ...v } = ui.values;
+    // Your own image replaces the stock photos; undefined falls back to them.
+    if (photo !== lastPhoto) { lastPhoto = photo; images = photo ? Array(13).fill(photo) : undefined; }
+    // repeat is read when the marquee mounts, so a new value remounts it.
+    root.render(React.createElement(Demo, { ...v, images, key: v.repeat }));
+  };
+  const ui = DemoControls.create({
+    name: "marquee-along-svg-path",
+    source: "./marquee-along-svg-path.tsx",
+    component: "MarqueeAlongSvgPath",
+    controls: [
+      { type: "image", key: "photo", prop: "children", label: "Use your own image…" },
+      { type: "range", key: "baseVelocity", label: "Speed", min: -20, max: 20, step: 0.5, value: 4 },
+      { type: "range", key: "repeat", label: "Repeat", min: 1, max: 8, step: 1, value: 4 },
+      { type: "range", key: "itemWidth", prop: false, label: "Item W", min: 24, max: 140, step: 2, value: 56, format: (v) => v + "px" },
+      { type: "toggle", key: "showPath", label: "Show path", value: false },
+      { type: "toggle", key: "slowdownOnHover", label: "Slow on hover", value: true },
+      { type: "toggle", key: "draggable", label: "Draggable", value: true },
+      { type: "toggle", key: "useScrollVelocity", label: "Follow scroll speed", value: true },
+    ],
+    onChange: () => render(),
+  });
+  render();
 </script>
 </body>
 </html>
