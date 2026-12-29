@@ -19,6 +19,7 @@
 </head>
 <body>
 <main id="app"></main>
+<script src="../_shared/demo-controls.js"></script>
 <script type="module">
 // The demo transpiles AsciiModelHoverCards.jsx in the browser so there is one
 // source of truth. Serve the repo over http, a file:// open will fail on fetch.
@@ -49,9 +50,30 @@ const css = document.createElement("style");
 css.textContent = ".amhc-headline { white-space: pre-line; }";
 document.head.appendChild(css);
 
-ReactDOM.createRoot(document.getElementById("app")).render(
-  React.createElement(AsciiModelHoverCards, { title: "Open questions", cards })
-);
+const root = ReactDOM.createRoot(document.getElementById("app"));
+const render = () => {
+  const v = ui.values;
+  document.body.style.background = v.bg;
+  root.render(React.createElement(AsciiModelHoverCards, { ...v, cards }));
+};
+const ui = DemoControls.create({
+  name: "ascii-model-hover-cards",
+  source: "./AsciiModelHoverCards.jsx",
+  component: "AsciiModelHoverCards",
+  controls: [
+    { type: "text", key: "title", label: "Title", value: "Open questions" },
+    { type: "color", key: "accent", label: "Accent", value: "#A12CF2" },
+    { type: "color", key: "bg", label: "BG", value: "#0B0B0B" },
+    { type: "color", key: "hoverBg", label: "Hover BG", value: "#252029" },
+    { type: "color", key: "border", label: "Border", value: "#2A2A2A" },
+    { type: "range", key: "columns", label: "Columns", min: 1, max: 3, step: 1, value: 3 },
+    { type: "range", key: "gap", label: "Gap", min: 0, max: 40, step: 1, value: 14 },
+    { type: "range", key: "cellSize", label: "Cell", min: 3, max: 14, step: 1, value: 6 },
+    { type: "range", key: "spin", label: "Spin", min: 0, max: 5, step: 0.1, value: 1.6 },
+  ],
+  onChange: () => render(),
+});
+render();
 </script>
 </body>
 </html>

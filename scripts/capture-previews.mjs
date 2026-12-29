@@ -83,7 +83,8 @@ async function capture(browser, { c, out }) {
   const page = await context.newPage();
   try {
     await page.clock.install();
-    await page.goto(base + `${c.path}/${c.demo.file}${scene.query || ""}`, { waitUntil: "networkidle", timeout: 60000 });
+    // ui=0 hides the shared controls panel, so previews show the component alone.
+    await page.goto(base + `${c.path}/${c.demo.file}?ui=0${(scene.query || "").replace("?", "&")}`, { waitUntil: "networkidle", timeout: 60000 });
     if (scene.css) await page.addStyleTag({ content: scene.css });
     // Demos transpile in the browser, so wait for the component itself to appear.
     await page.waitForSelector("#root > *, #cta > *, #app > *, #nav > *, #corridor > *, canvas", { state: "attached", timeout: 30000 });

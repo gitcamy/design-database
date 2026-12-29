@@ -114,7 +114,13 @@ must be set to **GitHub Actions** (Settings, Pages, Build and deployment).
 3. Describe its preview in [`scripts/preview-scenes.mjs`](scripts/preview-scenes.mjs), then run
    `npm run previews` and `npm run share`. Previews need [ffmpeg](https://ffmpeg.org). If you skip
    this, the Previews workflow does it on `main` with a default scene.
-4. Add it to the preview grid above.
+4. Give the demo the shared controls in
+   [`components/_shared/demo-controls.js`](components/_shared/demo-controls.js): a collapsible
+   settings panel bottom left (sliders, colors, text, image uploads), and Copy prompt, Copy source
+   and Export (MP4 or GIF) bottom right. Describe the component's editable props as a `controls`
+   list and call `DemoControls.create(...)`; the copied prompt and source carry whatever is set in
+   the panel. `demo.html?ui=0` hides it.
+5. Add it to the preview grid above.
 
 A component is ready when:
 

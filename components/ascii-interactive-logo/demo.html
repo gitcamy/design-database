@@ -16,6 +16,7 @@
 <body>
 <main></main>
 <footer id="root"></footer>
+<script src="../_shared/demo-controls.js"></script>
 <script type="text/babel" data-presets="react">
 const { useEffect, useRef } = React;
 /**
@@ -323,10 +324,30 @@ function AsciiInteractiveLogo({
   );
 }
 const params = new URLSearchParams(location.search);
-const cw = Number(params.get("cw")) || undefined;
-const ch = Number(params.get("ch")) || undefined;
-const r = Number(params.get("r")) || undefined;
-ReactDOM.createRoot(document.getElementById("root")).render(<AsciiInteractiveLogo cellWidth={cw} cellHeight={ch} radius={r} />);
+const root = ReactDOM.createRoot(document.getElementById("root"));
+const render = () => {
+  const v = ui.values;
+  document.body.style.background = v.bg;
+  root.render(<AsciiInteractiveLogo {...v} />);
+};
+const ui = DemoControls.create({
+  name: "ascii-interactive-logo",
+  source: "./AsciiInteractiveLogo.jsx",
+  component: "AsciiInteractiveLogo",
+  controls: [
+    { type: "color", key: "bg", label: "BG", value: "#F2F1EC" },
+    { type: "color", key: "ink", label: "Ink", value: "#6B7A6E" },
+    { type: "range", key: "radius", label: "Radius", min: 0, max: 200, step: 1, value: Number(params.get("r")) || 40 },
+    { type: "range", key: "cellWidth", label: "Cell W", min: 3, max: 16, step: 1, value: Number(params.get("cw")) || 5 },
+    { type: "range", key: "cellHeight", label: "Cell H", min: 4, max: 24, step: 1, value: Number(params.get("ch")) || 8 },
+    { type: "range", key: "restLevel", label: "Rest", min: 0, max: 1, step: 0.01, value: 0.38 },
+    { type: "range", key: "minLevel", label: "Far", min: 0, max: 1, step: 0.01, value: 0.12 },
+    { type: "range", key: "margin", label: "Margin", min: 0, max: 0.3, step: 0.01, value: 0.08 },
+    { type: "text", key: "ramp", label: "Glyphs", value: " .:;i/|+*#" },
+  ],
+  onChange: () => render(),
+});
+render();
 </script>
 </body>
 </html>

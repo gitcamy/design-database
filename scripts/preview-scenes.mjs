@@ -22,7 +22,7 @@ const orbit = (cx, cy, rx, ry, turnsX = 1, turnsY = 1) => async ({ page, p, w, h
 
 export default {
   "ascii-interactive-logo": {
-    view: [960, 600], query: "?r=90", seconds: 5, loop: "closed", start: 0.2, warmup: 0.2,
+    view: [960, 600], query: "?radius=90", seconds: 5, loop: "closed", start: 0.2, warmup: 0.2,
     css: `main { display: none; } ${fill("body")}`,
     frame: orbit(0.5, 0.5, 0.42, 0.06, 1, 2),
   },
@@ -33,7 +33,7 @@ export default {
   },
   "mosaic-hero-open": {
     view: [1280, 800], seconds: 5, loop: "crossfade", start: 0.88, css: hideBar,
-    setup: async ({ page }) => page.evaluate(() => document.getElementById("replay").click()),
+    setup: async ({ page }) => page.evaluate(() => DemoControls.current.set({ cell: 19 })),
   },
   "before-after-drag-reveal": {
     view: [1040, 650], seconds: 5, loop: "closed", start: 0.05,
@@ -110,11 +110,7 @@ export default {
   "false-color-stipple-illustration": {
     // Sweep the dither control, so flat tones break up into grain and settle again.
     view: [1040, 650], seconds: 5, loop: "pingpong", start: 0.3, css: hideBar,
-    frame: async ({ page, p }) => page.evaluate((v) => {
-      const el = document.querySelector(".panel input[type=range]");
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v);
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-    }, (0.01 + p * 0.21).toFixed(2)),
+    frame: async ({ page, p }) => page.evaluate((v) => DemoControls.current.set({ dither: v }), +(0.01 + p * 0.21).toFixed(2)),
   },
   "ascii-model-hover-cards": {
     // Hover the middle card, then leave so it eases back to rest.
@@ -127,12 +123,11 @@ export default {
     frame: orbit(0.5, 0.44, 0.34, 0.07, 1, 2),
   },
   "negative-mark-grain-gradient": {
-    view: [1200, 750], seconds: 5, loop: "closed", start: 0.1, warmup: 0.2,
+    view: [1200, 750], query: "?overlay=cursor", seconds: 5, loop: "closed", start: 0.1, warmup: 0.2,
     css: `${hideBar} html, body { overflow: hidden; } .page { padding: 0 !important; height: 100vh; } .stage { width: 100vw !important; } .card { border-radius: 0 !important; } .dot { width: 240px !important; height: 240px !important; margin: -120px 0 0 -120px !important; }`,
-    setup: async ({ page }) => page.evaluate(() => [...document.querySelectorAll(".controls button")].find((b) => b.textContent === "Cursor").click()),
     frame: orbit(0.56, 0.5, 0.28, 0.24),
   },
   "flow-line-field": {
-    view: [1120, 700], query: "?ui=0&speed=4", seconds: 6, record: 3, loop: "pingpong", start: 0.2,
+    view: [1120, 700], query: "?speed=4", seconds: 6, record: 3, loop: "pingpong", start: 0.2,
   },
 };

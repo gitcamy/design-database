@@ -20,6 +20,7 @@
 </head>
 <body>
 <main><div class="stage" id="root"></div></main>
+<script src="../_shared/demo-controls.js"></script>
 <script>
 // Transpiles the component in the browser so there is one source of truth.
 // Serve this folder over http; a file:// open will fail on fetch.
@@ -33,11 +34,36 @@
   const Wordmark = new Function("React", prelude + code + "; return SandScatterWordmark;")(React);
   const h = React.createElement;
   // ?intro=0 skips the load animation.
-  const intro = new URLSearchParams(location.search).get("intro") !== "0";
-  ReactDOM.createRoot(document.getElementById("root")).render(
-    h(Wordmark, { intro },
-      h("p", { className: "tagline" }, "Built for the next", h("br"), "generation of tools"))
-  );
+  let run = 0;
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  const render = () => {
+    const v = ui.values;
+    document.body.style.background = v.background;
+    root.render(
+      h(Wordmark, { ...v, key: run },
+        h("p", { className: "tagline" }, "Built for the next", h("br"), "generation of tools")));
+  };
+  const ui = DemoControls.create({
+    name: "sand-scatter-wordmark",
+    source: "./SandScatterWordmark.jsx",
+    component: "SandScatterWordmark",
+    controls: [
+      { type: "text", key: "text", label: "Text", value: "Megamind Labs" },
+      { type: "color", key: "colorLow", label: "Sand low", value: "#C9962E" },
+      { type: "color", key: "colorHigh", label: "Sand high", value: "#F0CF7A" },
+      { type: "color", key: "background", label: "BG", value: "#FDFDFD" },
+      { type: "range", key: "width", label: "Width", min: 30, max: 95, step: 1, value: 70, format: (v) => v + "%" },
+      { type: "range", key: "count", label: "Grains", min: 5000, max: 80000, step: 1000, value: 40000, format: (v) => Math.round(v / 1000) + "k" },
+      { type: "range", key: "radius", label: "Reach", min: 0.1, max: 1.5, step: 0.05, value: 0.6 },
+      { type: "range", key: "push", label: "Push", min: 0, max: 3, step: 0.05, value: 1 },
+      { type: "range", key: "stiffness", label: "Spring", min: 0.01, max: 0.2, step: 0.005, value: 0.06 },
+      { type: "range", key: "damping", label: "Damping", min: 0.7, max: 0.98, step: 0.01, value: 0.88 },
+      { type: "toggle", key: "intro", label: "Raked-sand intro", value: true },
+      { type: "button", label: "Replay intro", onClick: () => { run++; render(); } },
+    ],
+    onChange: () => render(),
+  });
+  render();
 })();
 </script>
 </body>
