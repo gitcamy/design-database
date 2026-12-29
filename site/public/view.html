@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Source Material</title>
+<!-- Old demo links looked like view.html?c=<component name>. Send them to the component's page. -->
+<script>
+  const name = new URLSearchParams(location.search).get("c");
+  fetch("index.json").then((r) => r.json()).then((d) => {
+    const c = d.components.find((x) => x.name === name);
+    location.replace(c ? `components/${c.slug}/` : "./");
+  }).catch(() => location.replace("./"));
+</script>
+<p><a href="./">See all components</a></p>
+</html>

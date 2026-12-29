@@ -97,6 +97,16 @@ export default function MosaicHeroOpen({
   const startRef = useRef(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [phase, setPhase] = useState(autoPlay ? 0 : 1);
+  // With reduced motion on, the hero starts open: no expansion, stagger or zoom.
+  const [still, setStill] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setStill(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -189,7 +199,7 @@ export default function MosaicHeroOpen({
     const frame = (now) => {
       if (!startRef.current) startRef.current = now;
       const t = (now - startRef.current) / 1000;
-      const p = autoPlay ? openEase(t / openDuration) : 1;
+      const p = autoPlay && !still ? openEase(t / openDuration) : 1;
 
       const w = lerp(seedWidth, targetW, p);
       const h = lerp(seedHeight, targetH, p);
@@ -203,7 +213,7 @@ export default function MosaicHeroOpen({
       }
 
       const settled = Math.max(0, t - openDuration);
-      const zoom = Math.min(zoomMax, 1 + settled * zoomRate);
+      const zoom = still ? 1 : Math.min(zoomMax, 1 + settled * zoomRate);
       draw(w, h, zoom);
 
       if (p >= 1 && phase === 0) setPhase(1);
@@ -212,13 +222,13 @@ export default function MosaicHeroOpen({
 
     rafRef.current = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [box.w, box.h, inset, seedWidth, seedHeight, openDuration, radius, draw, zoomRate, zoomMax, autoPlay, phase]);
+  }, [box.w, box.h, inset, seedWidth, seedHeight, openDuration, radius, draw, zoomRate, zoomMax, autoPlay, phase, still]);
 
   const entered = phase === 1;
   const enter = (delay, shift = 8) => ({
     opacity: entered ? 1 : 0,
     transform: entered ? "translateY(0)" : `translateY(${shift}px)`,
-    transition: `opacity 420ms ease ${delay}ms, transform 420ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
+    transition: still ? "none" : `opacity 420ms ease ${delay}ms, transform 420ms cubic-bezier(0.22,1,0.36,1) ${delay}ms`,
   });
 
   const lines = useMemo(() => (Array.isArray(headline) ? headline : [headline]), [headline]);
@@ -269,7 +279,7 @@ export default function MosaicHeroOpen({
                 <div
                   style={{
                     transform: entered ? "translateY(0)" : "translateY(105%)",
-                    transition: `transform 620ms cubic-bezier(0.22,1,0.36,1) ${200 + i * 200}ms`,
+                    transition: still ? "none" : `transform 620ms cubic-bezier(0.22,1,0.36,1) ${200 + i * 200}ms`,
                     fontSize: "clamp(40px, 6.6vw, 96px)",
                     lineHeight: 1.04,
                     letterSpacing: "-0.02em",

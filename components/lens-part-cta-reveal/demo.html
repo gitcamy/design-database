@@ -6,9 +6,9 @@
 <title>lens-part-cta-reveal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
-<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <style>
   html, body { margin: 0; background: #F4EFE6; font: 400 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; color: #2A2622; }
   /* Stand-in for the page above: a warm neutral section so the violet enters from below. */
@@ -42,7 +42,7 @@
   const body = src
     .replace(/^import[\s\S]*?from "react";\n/m, "")
     .replace("export default function", "function");
-  const code = Babel.transform(body, { presets: ["react"] }).code;
+  const code = Babel.transform(body, { presets: [["react", { runtime: "classic" }]] }).code;
   const LensPartReveal = new Function(
     "React", "useEffect", "useLayoutEffect", "useRef",
     code + "; return LensPartReveal;"

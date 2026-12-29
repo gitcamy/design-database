@@ -1,0 +1,124 @@
+---
+import { getImage } from "astro:assets";
+import Page from "../../layouts/Page.astro";
+import Card from "../../components/Card.astro";
+import { byNumber, code, demoOf, html, packagesOf, pageOf, posterOf, related, REPO, sections, sourceOf, stackOf, typeName, url, usageOf } from "../../lib/library";
+
+export const getStaticPaths = () => byNumber.map((c, i) => ({
+  params: { slug: c.slug },
+  props: { c, prev: byNumber.at(i - 1)!, next: byNumber[(i + 1) % byNumber.length] },
+}));
+
+const { c, prev, next } = Astro.props;
+const s = sections(c);
+const packages = packagesOf(c);
+const source = sourceOf(c);
+const usage = usageOf(c);
+const options = s["Props"] ?? s["API"];
+const poster = await getImage({ src: posterOf(c), width: 1280 });
+const added = new Date(c.added + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+const kind = c.reference.kind && c.reference.kind[0].toUpperCase() + c.reference.kind.slice(1);
+---
+<Page title={c.title} description={`${c.tagline} Live demo, prompt and source code.`} share={`docs/share/${c.slug}.jpg`} current="components">
+  <article class="wrap detail" data-prev={pageOf(prev)} data-next={pageOf(next)}>
+    <div class="crumbs">
+      <nav aria-label="Breadcrumb"><a href={url()}>Components</a> <span aria-hidden="true">/</span> <a href={url(`?type=${c.type}`)}>{typeName(c)}</a></nav>
+      <nav class="step" aria-label="Browse components">
+        <a href={pageOf(prev)} rel="prev" title="Left arrow key" aria-label={`Previous: ${prev.title}`}>Previous</a>
+        <a href={pageOf(next)} rel="next" title="Right arrow key" aria-label={`Next: ${next.title}`}>Next</a>
+      </nav>
+    </div>
+
+    <header class="title">
+      <p class="num">{code(c.number)}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.tagline}</p>
+    </header>
+
+    <section class="demo" aria-label="Live demo">
+      <iframe id="demo" src={demoOf(c)} title={`${c.title} live demo`} allow="fullscreen; autoplay" style={`background-image:url(${poster.src})`}></iframe>
+      <div class="demo-bar">
+        <p>This is the component running live. Scroll, hover or drag inside the frame.</p>
+        <div>
+          <button class="quiet" type="button" id="restart">Restart</button>
+          <a class="quiet" href={demoOf(c)} target="_blank" rel="noopener">Full screen</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="cols">
+      <div class="body">
+        <section>
+          <h2>What it does</h2>
+          <p>{c.summary}</p>
+        </section>
+
+        <section>
+          <h2>Good for</h2>
+          <ul>{c.good_for.map((g) => <li>{g}</li>)}</ul>
+        </section>
+
+        <section>
+          <h2>How to use it</h2>
+          <ol class="steps">
+            <li>
+              <h3>Copy it</h3>
+              <p>Paste the prompt into your AI coding tool, or copy the source into <code>{source.dest}</code>.</p>
+            </li>
+            <li>
+              <h3>Set it up</h3>
+              {packages.length > 0
+                ? <><p>Install what it needs:</p><pre><code>npm install {packages.join(" ")}</code></pre></>
+                : <p>There is nothing to install beyond React.</p>}
+              {c.setup.length > 0 && <ul>{c.setup.map((x) => <li>{x}</li>)}</ul>}
+            </li>
+            <li>
+              <h3>Make it yours</h3>
+              <p>Swap in your own content and colors through its {s["Props"] ? "props" : "options"}.</p>
+              {usage && <pre tabindex="0"><code>{usage}</code></pre>}
+            </li>
+          </ol>
+          <details>
+            <summary>Read the prompt</summary>
+            <pre class="prompt" tabindex="0"><code>{c.prompt}</code></pre>
+          </details>
+        </section>
+
+        <section class="prose">
+          <h2>How it works</h2>
+          <Fragment set:html={html(c, s["How it works"])} />
+        </section>
+
+        {options && (
+          <section class="prose">
+            <h2>{s["Props"] ? "Props" : "Options"}</h2>
+            <Fragment set:html={html(c, options)} />
+          </section>
+        )}
+      </div>
+
+      <aside class="side">
+        <button class="btn main" type="button" data-copy="prompt" data-name={c.name}>Copy prompt</button>
+        <button class="btn" type="button" data-copy="source" data-path={`${c.path}/${source.path}`}>Copy source</button>
+        <dl>
+          <div><dt>Type</dt><dd>{typeName(c)}</dd></div>
+          <div><dt>Stack</dt><dd>{stackOf(c).join(", ")}</dd></div>
+          <div><dt>Dependencies</dt><dd>{packages.join(", ") || "None"}</dd></div>
+          <div><dt>Reduced motion</dt><dd>{c.reduced_motion ? "Respected" : "Not yet"}</dd></div>
+          <div><dt>License</dt><dd><a href={`${REPO}/blob/main/${c.name === "marquee-along-svg-path" ? c.path + "/" : ""}LICENSE`}>{c.license}</a></dd></div>
+          {kind && <div><dt>Reference</dt><dd>{c.reference.credit
+            ? (c.reference.url ? <a href={c.reference.url}>{c.reference.credit}</a> : c.reference.credit)
+            : `${kind}, rebuilt from scratch`}</dd></div>}
+          <div><dt>Added</dt><dd><time datetime={c.added}>{added}</time></dd></div>
+        </dl>
+        <a class="more" href={`${REPO}/tree/main/${c.path}`}>View the folder on GitHub</a>
+      </aside>
+    </div>
+
+    <section class="related">
+      <h2>Related components</h2>
+      <ul class="grid" role="list">{related(c).map((r) => <Card c={r} heading="h3" />)}</ul>
+    </section>
+  </article>
+</Page>
+<script src="../../lib/detail.ts"></script>

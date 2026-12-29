@@ -1,0 +1,37 @@
+---
+import Page from "../layouts/Page.astro";
+import Card from "../components/Card.astro";
+import { components, newest, types } from "../lib/library";
+const used = types.filter((t) => components.some((c) => c.type === t.id));
+---
+<Page current="components" description={`${components.length} web components, each with a live demo, a prompt and the source code. Free to use.`}>
+  <div class="wrap">
+    <section class="intro">
+      <h1>Source material for interfaces that move.</h1>
+      <p>{components.length} web components to use in your own work. Each has a live demo, a prompt and the source code.</p>
+    </section>
+
+    <div class="tools">
+      <div class="chips" role="group" aria-label="Filter by type">
+        <button type="button" data-type="" aria-pressed="true">All</button>
+        {used.map((t) => <button type="button" data-type={t.id} aria-pressed="false">{t.many}</button>)}
+      </div>
+      <div class="view">
+        <button class="quiet" type="button" id="pause">Pause previews</button>
+        <label class="sort"><span class="sr">Sort</span>
+          <select id="sort">
+            <option value="new">Newest first</option>
+            <option value="number">By number</option>
+            <option value="name">A to Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <h2 class="sr">Components</h2>
+    <ul class="grid" id="grid" role="list">
+      {newest.map((c, i) => <Card c={c} eager={i < 3} heading="h3" />)}
+    </ul>
+  </div>
+</Page>
+<script src="../lib/gallery.ts"></script>

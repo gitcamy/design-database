@@ -110,6 +110,8 @@ export default function DepthFieldCardDrift({
     if (!root || !sticky) return;
     let raf = 0;
     let visible = true;
+    // With reduced motion on, the cards hold one position and only --p still updates.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     scaleRef.current = 0;
 
     const frame = () => {
@@ -134,7 +136,7 @@ export default function DepthFieldCardDrift({
         });
       }
       const far = near - depth;
-      const shift = p * travel * depth;
+      const shift = reduce.matches ? 0 : p * travel * depth;
 
       cards.forEach((c, i) => {
         const el = cardRefs.current[i];
@@ -161,8 +163,8 @@ export default function DepthFieldCardDrift({
         el.style.zIndex = String(Math.round(z + depth));
         const vid = el.firstElementChild;
         if (vid && vid.tagName === "VIDEO") {
-          if (op > 0.05 && vid.paused) vid.play().catch(() => {});
-          else if (op <= 0.05 && !vid.paused) vid.pause();
+          if (op > 0.05 && vid.paused && !reduce.matches) vid.play().catch(() => {});
+          else if ((op <= 0.05 || reduce.matches) && !vid.paused) vid.pause();
         }
       });
     };
@@ -172,11 +174,13 @@ export default function DepthFieldCardDrift({
     io.observe(root);
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
+    reduce.addEventListener("change", request);
     frame();
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
+      reduce.removeEventListener("change", request);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [cards, perspective, depth, near, travel, focusZ, focusDepth, blurPerPx, maxBlur, farFade]);

@@ -93,6 +93,8 @@ Card sizes and x/y spread are design units at a 1440px wide stage and scale with
 - One rAF per scroll event writes transform, filter, opacity and visibility
   straight to the DOM. The loop idles while the section is off screen. Videos
   play only while their card is visible.
+- With `prefers-reduced-motion`, the cards hold one position and videos stay
+  paused. `--p` still updates, so headline fades keep working.
 
 ## Reusable prompt
 

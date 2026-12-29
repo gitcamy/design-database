@@ -126,3 +126,43 @@ Normalize the model to about 2 units tall and centred on the origin, or tune
 - Cost scales with `cols × rows × cards` per animating frame. At the default
   cell size, three 400px cards are about 8k `fillText` calls per frame at most,
   and only the hovered card animates.
+
+## Reusable prompt
+
+Use this to generate a variant from scratch instead of importing the component.
+
+```
+Create a row of square cards, each with a live 3D object drawn in ASCII behind its text, using the technique and style below.
+
+SUBJECT
+[COUNT, default 3] square cards in a row under a section title, "[TITLE, default: Open questions]". From top to bottom each card holds an outlined pill tag, a small bold kicker, a very large extra-wide headline of one or two lines, a thin mono subline, and a call to action in square brackets. Behind the text sits one 3D object per card: [OBJECTS, default: a trophy, three coins, a torus knot], oversized so the card edges crop it.
+
+TECHNIQUE
+Render real 3D, then turn it into characters.
+- One shared WebGL renderer draws each card's scene into a render target exactly the size of its glyph grid. One pixel is one character cell.
+- Read the pixels back. Luminance (0.2126 R + 0.7152 G + 0.0722 B, gamma 0.75) picks a glyph from [RAMP, default " .,:;-_+*=!|0123456789$#@"], dark to bright.
+- Draw the glyphs with fillText on a 2D canvas behind the text. Cells are [CELL, default 6px] wide and 1.65x as tall. Leave cells under 3.5% luminance empty, so the silhouette is made only of characters.
+- Match the camera aspect to the grid's pixel aspect, so tall cells do not stretch the object.
+- Use plain lit white materials. Only the brightness is read.
+
+STYLE
+Page and card surface [BG, default #0B0B0B], 1px border [BORDER, default #2A2A2A], 14px gaps, square corners. Each object uses one flat tint: [TINTS, default #C9C02E, #4CC94A, #8A3DBE]. Text is white. Headlines in [DISPLAY FONT, default: Archivo at 125% width, black weight, uppercase], details in [MONO FONT, default: JetBrains Mono]. No glow, gradient or scanlines.
+
+MOTION
+Trigger: hover or keyboard focus, one card at a time.
+- Hover progress h eases from 0 to 1 with a time constant of about 170ms.
+- The object turns at [SPIN, default 1.6] radians per second x h, with a slow bob and tilt.
+- The surface lightens to [HOVER BG, default #252029] over 250ms. The brackets fade as the call to action becomes a solid [ACCENT, default #A12CF2] button.
+- On leave, the object eases back to its rest angle by the shortest way round, then its render loop stops.
+CHANGES: object rotation, card surface, call to action.
+FIXED: the text, card size, glyph size and tint.
+
+STACK
+[STACK, default: one React component plus three.js]. Each card runs its own animation frame loop only while it is moving. Resting cards cost nothing. Clean up geometry, materials and the renderer on unmount.
+
+PROPS
+title, cards ({ tag, kicker, headline, subline, cta, href, tint, model, scale, offset, restRotation, animate }), columns, gap, cellSize, ramp, spin, bg, hoverBg, border, accent, displayFont, monoFont. model takes a preset name or a function that returns any Object3D, so a GLB can be dropped in.
+
+ACCESSIBILITY
+A card with an href is a real link. Focus gives the same state as hover, with a visible ring in the accent colour. Hide the ASCII canvas from screen readers. Under prefers-reduced-motion the object stays still while the surface and button still change. Collapse to one column under 760px. Without WebGL the cards still show their text.
+```

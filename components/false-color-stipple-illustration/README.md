@@ -93,6 +93,8 @@ All of it happens in one fragment shader, drawn once per prop change.
   shimmering, slightly multi-colored grain the reference has.
 - **Water streaks.** For water pixels the noise cell is stretched
   horizontally by `streak`, so reflections break into short ripple lines.
+- **Still by default.** The live shimmer (`grainFps`) is skipped under
+  `prefers-reduced-motion`.
 
 ## Reusable prompt
 

@@ -4,6 +4,7 @@ import {
   SpringOptions,
   useAnimationFrame,
   useMotionValue,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -144,6 +145,8 @@ const MarqueeAlongSvgPath = ({
   const container = useRef<HTMLDivElement>(null)
   const marqueeContainerRef = useRef<HTMLDivElement>(null)
   const baseOffset = useMotionValue(0)
+  // With reduced motion on, items hold still and only move when dragged.
+  const reducedMotion = useReducedMotion()
 
   const pathRef = useRef<SVGPathElement>(null)
 
@@ -282,7 +285,7 @@ const MarqueeAlongSvgPath = ({
     // Calculate regular movement
     let moveBy =
       directionFactor.current *
-      baseVelocity *
+      (reducedMotion ? 0 : baseVelocity) *
       (delta / 1000) *
       smoothHoverFactor.get()
 

@@ -172,7 +172,9 @@ export default function InfiniteMediaCorridor({
           el.style.visibility = visible ? "visible" : "hidden";
           const v = mediaRefs.current[id];
           if (v && v.tagName === "VIDEO") {
-            if (visible) v.play().catch(() => {});
+            // Under reduced motion videos stay paused. pause() also cancels their autoplay.
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (visible && !reduce) v.play().catch(() => {});
             else v.pause();
           }
         }

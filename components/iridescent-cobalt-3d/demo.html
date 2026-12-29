@@ -114,7 +114,8 @@ controls.enableZoom = false;
 controls.enablePan = false;
 controls.enableDamping = true;
 
-let spin = true;
+let spin = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.getElementById("spin").textContent = "Spin: " + (spin ? "on" : "off");
 document.getElementById("shape").onclick = () => { s = (s + 1) % shapes.length; layout(); };
 document.getElementById("color").oninput = (e) => material.color.set(e.target.value);
 document.getElementById("film").onclick = (e) => {

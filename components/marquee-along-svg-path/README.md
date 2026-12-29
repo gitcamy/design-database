@@ -7,7 +7,8 @@ React + TypeScript + Tailwind + [motion](https://motion.dev).
 
 The component is [MarqueeAlongSvgPath](https://www.fancycomponents.dev/docs/components/blocks/marquee-along-svg-path)
 from Daniel Petho's [Fancy Components](https://github.com/danielpetho/fancy),
-included unmodified under its MIT license (see [`LICENSE`](LICENSE)). This
+included under its MIT license (see [`LICENSE`](LICENSE)) with one change:
+it holds still under `prefers-reduced-motion` and only moves when dragged. This
 folder adds the setup notes, the no-build demo and the Framer port.
 
 ## Files
@@ -122,6 +123,21 @@ import MarqueeAlongSvgPath from "@/components/ui/marquee-along-svg-path"
 | `responsive` | boolean | `false` | Scales the `viewBox` box to fit the wrapper |
 | `className` | string | | Applied to the wrapper |
 
+## How it works
+
+- **The browser follows the curve.** Each item gets `offset-path: path("...")`
+  and moves by changing `offset-distance` from 0% to 100%, so its position and
+  its angle on the path both come from CSS.
+- **One value drives everything.** A single motion value advances by
+  `baseVelocity` percent per second. Each item adds its own offset and wraps at
+  100, so items stay evenly spaced and React never re-renders per frame.
+- **Scroll and hover are multipliers.** Scroll speed and the hover slowdown pass
+  through springs before they scale the base speed, so changes feel weighted.
+- **Drag adds to the same value.** Pointer distance becomes path percentage. On
+  release, `dragVelocityDecay` lets it coast.
+- **Stacking follows progress.** Items further along the path get a higher
+  z-index, which keeps crossings tidy.
+
 ## Integration notes
 
 - **Data.** Children are arbitrary nodes. For images, set a fixed width on
@@ -174,4 +190,42 @@ Serve this folder and open `demo.html`:
 
 ```bash
 python3 -m http.server 8767
+```
+
+## Reusable prompt
+
+Use this to generate a variant from scratch instead of importing the component.
+
+```
+Create a marquee whose items travel along a curved path instead of a straight line, using the technique and style below.
+
+SUBJECT
+[ITEMS, default: 13 small landscape photos, 56px wide] following one continuous looping line that crosses itself. The path is [PATH, default: a loose ribbon with three loops, entering bottom left and leaving top right], given as an SVG path string in a [VIEWBOX, default 0 0 1040 570] box.
+
+TECHNIQUE
+Position each item with CSS offset-path: path("...") and move it by changing offset-distance from 0% to 100%, so the browser handles both the place on the curve and the turn along it.
+- Repeat the list [REPEAT, default 4] times and space all copies evenly along the path, so it always looks full and wraps with no visible jump.
+- One shared progress value drives every item. Item position = (progress + its own offset) wrapped to 0 to 100.
+- Raise each item's z-index as it moves along the path, so later items pass over earlier ones where the line crosses itself.
+- Scale the whole path box to fit its container. Size items in viewBox units so they scale with it.
+
+STYLE
+Background [BG, default #FAFAFA]. The path itself is never drawn. Items have square corners, no shadow and no border, and sit close enough to nearly touch, like a ribbon of prints.
+
+MOTION
+- Base speed: [SPEED, default 4]% of the path per second, constant, never easing or stopping.
+- Hover: slow to 30% of base speed on a spring (stiffness 400, damping 50), then return.
+- Scroll: scroll speed adds to the marquee speed, smoothed by the same spring. Scrolling up reverses the direction.
+- Drag: pulling moves the items along the path. On release they coast, keeping 98% of their speed each frame, and carry on in the direction of the drag.
+CHANGES: each item's position along the path, its angle and its stacking order.
+FIXED: the path, item size, spacing, opacity.
+
+STACK
+[STACK, default: React, TypeScript, Tailwind and the motion library]. Keep the progress in motion values so nothing re-renders per frame. offset-path needs Safari 16 or later.
+
+PROPS
+children, path, viewBox, baseVelocity, direction, repeat, slowdownOnHover, slowDownFactor, useScrollVelocity, scrollAwareDirection, scrollContainer, draggable, dragSensitivity, dragVelocityDecay, grabCursor, enableRollingZIndex, responsive, showPath (for tuning), className.
+
+ACCESSIBILITY
+Under prefers-reduced-motion, hold the items still on the path and let them move only when dragged. Mark repeated copies aria-hidden so each item is announced once. Give real images alt text. Set draggable={false} on images so the browser's own image drag does not interfere, and allow vertical page scrolling to continue on touch.
 ```

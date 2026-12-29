@@ -218,9 +218,9 @@ export default function FalseColorStipple({
     draw();
   });
 
-  // Optional live shimmer.
+  // Optional live shimmer. Skipped when the viewer prefers reduced motion.
   useEffect(() => {
-    if (!grainFps) return;
+    if (!grainFps || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       seedRef.current = (seedRef.current + 1) % 997;
       draw();
