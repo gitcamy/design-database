@@ -1,6 +1,7 @@
 name: Deploy
 
-# Builds the site and publishes it to GitHub Pages.
+# Publishes to GitHub Pages: the whole site, or, once the repository variable SITE_URL holds the
+# site's new address, only redirects to it. Cloudflare builds the site itself (see wrangler.jsonc).
 # Needs Settings > Pages > Source set to "GitHub Actions".
 on:
   push:
@@ -29,7 +30,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: ${{ !vars.SITE_URL }}
       - run: npm run build
+        if: ${{ !vars.SITE_URL }}
+      - run: node scripts/redirect-site.mjs "$SITE_URL"
+        if: ${{ vars.SITE_URL }}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -5,7 +5,12 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const base = "/design-database";
+
+// Where the site lives. Cloudflare's builds set WORKERS_CI. For a custom domain, change the first address.
+const address = new URL(process.env.SITE_URL || (process.env.WORKERS_CI
+  ? "https://source-material.megamind-labs.workers.dev"
+  : "https://gitcamy.github.io/design-database"));
+const base = address.pathname;
 
 // The library itself (component folders, previews, index.json) stays at the repo root, so people and
 // tools can read it from GitHub. This serves those files in dev and copies them into the build
@@ -25,7 +30,7 @@ const library = {
           configureServer(server) {
             server.middlewares.use(async (req, res, next) => {
               let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-              if (path.startsWith(base)) path = path.slice(base.length);
+              if (base !== "/" && path.startsWith(base)) path = path.slice(base.length);
               path = path.replace(/^\/+/, "");
               const type = types[extname(path)];
               if (!type || path.includes("..") || !served.some((s) => path === s || path.startsWith(s + "/"))) return next();
@@ -47,7 +52,7 @@ const library = {
 };
 
 export default defineConfig({
-  site: "https://gitcamy.github.io",
+  site: address.origin,
   base,
   srcDir: "./site",
   publicDir: "./site/public",

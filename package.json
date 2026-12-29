@@ -10,7 +10,8 @@
     "share": "node scripts/share-images.mjs"
   },
   "devDependencies": {
-    "playwright": "1.48.2"
+    "playwright": "1.48.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

@@ -99,8 +99,24 @@ npm run dev        # http://localhost:4321/design-database/
 npm run build      # writes dist/
 ```
 
-Pushing to `main` builds and publishes it with the Deploy workflow. The repository's Pages source
-must be set to **GitHub Actions** (Settings, Pages, Build and deployment).
+### Hosting
+
+**Cloudflare** serves the site at the root of its address, using [`wrangler.jsonc`](wrangler.jsonc).
+In the Cloudflare dashboard, go to Workers & Pages, create an application from this GitHub repository
+and use these settings:
+
+| Setting | Value |
+|---|---|
+| Project name | `source-material` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Cloudflare then rebuilds the site on every push to `main`. The address is set in
+[`astro.config.mjs`](astro.config.mjs); change it there for a custom domain.
+
+**GitHub Pages** publishes the same site through the Deploy workflow. Once the Cloudflare site is
+live, set the repository variable `SITE_URL` to its address and run the Deploy workflow again: GitHub
+Pages then only redirects old links to the new site.
 
 ## Adding a component
 
